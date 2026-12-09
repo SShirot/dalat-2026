@@ -375,6 +375,7 @@ body.editing [contenteditable="true"]{outline:2px dashed rgba(43,108,176,.5);out
 .pop{opacity:0;transform:translateY(20px) scale(.94);transition:opacity .7s var(--ease) .55s,transform .8s var(--ease) .55s}
 .slide.visible .pop{opacity:1;transform:none}
 .deck-controls #swap{padding:10px 14px;border-radius:999px;background:#fff;color:var(--ink);font:700 14px/1 var(--font);text-decoration:none;white-space:nowrap}
+.deck-controls #counter{white-space:nowrap;min-width:52px;text-align:center}
 
 </style>
 </head>
@@ -800,6 +801,7 @@ window.STAGE={w:1920,h:1080,key:''};
   /* --- START: honour #sN in the address --- */
   const m = /^#s(\d+)$/.exec(location.hash);
   show(m ? +m[1] - 1 : 0);
+  addEventListener('hashchange', () => { const h = /^#s(\d+)$/.exec(location.hash); if (h && +h[1] - 1 !== cur) show(+h[1] - 1); });
   window.presentation = { goToSlide: show };
 }
 
