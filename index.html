@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Đà Lạt, chậm lại</title>
+<script>try{if(!/[?&]desktop/.test(location.search)&&matchMedia('(max-aspect-ratio: 4/5)').matches&&matchMedia('(pointer: coarse)').matches)location.replace('mobile.html'+location.hash)}catch(e){}</script>
+<meta name="claude:search" content="Bộ slide lịch trình du lịch Đà Lạt ba ngày: bìa, tổng quan, bản đồ thứ tự đi, lịch từng ngày, mỗi điểm có ảnh, video và nút mở bản đồ. Phong cách pastel xanh trời, thẻ trắng bo tròn. Còn gọi là travel itinerary deck, kế hoạch du lịch.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&display=swap" rel="stylesheet">
+<style>
+/* ===========================================
+   VOICE: tender, unhurried travel notes for one person
+   IDEA: a pastel itinerary card set — one white card per stop on a sky-blue table
+   PICTURE: recent photos of each stop + recent video previews, real-coordinate map
+   COLOUR and TYPE: sky #c8d9e6 ground, white cards, mint/lavender/pink per day; Plus Jakarta Sans
+   LAYOUT: fixed stage (1920x1080 landscape, 1080x1920 phone); photo one side or on top, notes beside or below
+   =========================================== */
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   Slides are authored at 1920×1080 and scaled as a whole.
+   =========================================== */
+
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .deck-controls {
+        display: none !important;
+    }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+/* ===========================================
+   THEME — change these to restyle the whole deck
+   =========================================== */
+:root{
+  --stage-bg:#c8d9e6; --slide-bg:#c8d9e6; --card:#faf9f7;
+  --ink:#1f2a37; --ink-2:#56616e; --line:#e4e9ee;
+  --mint:#a8d4c4; --lav:#c9c0e8; --pink:#f0b4d4; --butter:#ffe6a7; --peach:#ffcfae;
+  --t-mint:#e3f1eb; --t-lav:#eeebf8; --t-pink:#fbe7f1; --t-butter:#fff4d6; --t-peach:#ffeadb; --t-sky:#eaf2f8;
+  --font:'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+/* per-section accent: dot colour, tint, deep text accent */
+.ov{--acc:var(--butter);--tint:var(--t-butter);--deep:#8a5d10}
+.d1{--acc:var(--mint);--tint:var(--t-mint);--deep:#3f7a66}
+.d2{--acc:var(--lav);--tint:var(--t-lav);--deep:#5f4fa0}
+.d3{--acc:var(--pink);--tint:var(--t-pink);--deep:#a8466f}
+.tp{--acc:var(--peach);--tint:var(--t-peach);--deep:#9c4a1a}
+
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--font);color:var(--ink);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+
+/* ===========================================
+   CARD — every slide is one white card on the sky
+   =========================================== */
+.card{position:absolute;left:90px;top:80px;width:1620px;height:920px;background:var(--card);border-radius:48px;box-shadow:0 30px 80px rgba(60,90,120,.16)}
+.chip{display:inline-flex;align-items:center;gap:12px;padding:13px 24px;border-radius:999px;background:var(--tint);font:700 22px/1 var(--font);color:var(--ink);white-space:nowrap}
+.chip i{width:13px;height:13px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 3px rgba(255,255,255,.7)}
+.ov .chip i{background:#f2a33a}
+.chips{display:flex;gap:12px;align-items:center}
+.opt{display:inline-block;padding:11px 18px;border-radius:999px;border:2px dashed var(--deep);font:700 19px/1 var(--font);color:var(--deep)}
+.card>.chip{position:absolute;left:70px;top:64px}
+h2.t{font:800 76px/1.03 var(--font);letter-spacing:-.03em;color:var(--ink);text-wrap:balance}
+.card>h2.t{position:absolute;left:70px;top:130px;width:1400px}
+.lede{font:500 27px/1.5 var(--font);color:var(--ink-2)}
+.lede.big{font-size:31px}
+.note{font:500 21px/1.4 var(--font);color:var(--ink-2)}
+.card>.note{position:absolute;left:70px;bottom:52px}
+
+/* photo frames */
+.ph{position:absolute;border-radius:40px;overflow:hidden;background:var(--tint);margin:0}
+.ph img{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;display:block;filter:brightness(1.04) saturate(1.08)}
+.tag{position:absolute;left:22px;bottom:22px;padding:10px 18px;border-radius:999px;background:rgba(255,255,255,.9);font:700 18px/1 var(--font);color:var(--ink)}
+
+/* video link: thumbnail + play button; opens inline player or YouTube */
+.vid{position:absolute;display:block;overflow:hidden;border-radius:26px;border:6px solid #fff;box-shadow:0 18px 44px rgba(30,50,70,.28);background:#dde6ee;text-decoration:none;cursor:pointer}
+.vid img{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;display:block}
+.play{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;background:rgba(255,255,255,.94);box-shadow:0 8px 24px rgba(0,0,0,.25);transition:transform .3s var(--ease)}
+.play::after{content:"";position:absolute;left:33px;top:25px;border-left:26px solid var(--ink);border-top:17px solid transparent;border-bottom:17px solid transparent}
+.vid:hover .play{transform:scale(1.08)}
+.vl{position:absolute;left:14px;bottom:14px;padding:9px 16px;border-radius:999px;background:rgba(255,255,255,.92);font:700 18px/1 var(--font);color:var(--ink);white-space:nowrap}
+
+/* ===========================================
+   COVER + CLOSING
+   =========================================== */
+.cover .copy,.closing .copy{position:absolute;left:100px;top:110px;width:780px}
+.cover h1,.closing h1{font:800 150px/.98 var(--font);letter-spacing:-.035em;margin-top:44px;color:var(--ink)}
+.closing h1{font-size:116px}
+.cover h1 span,.closing h1 span{color:#5a7c6a}
+.cover .lede,.closing .lede{margin-top:38px}
+.closing .note{margin-top:36px}
+.facts3{display:flex;gap:16px;margin-top:52px}
+.fact3{padding:20px 24px;border-radius:26px;background:#eef3f6;font:500 21px/1.35 var(--font);color:var(--ink-2)}
+.fact3 b{display:block;font:800 29px/1.15 var(--font);color:var(--ink);margin-top:6px;white-space:nowrap}
+.fact3.m{background:var(--t-mint)}.fact3.p{background:var(--t-pink)}
+.cover-ph{left:930px;top:70px;width:620px;height:780px}
+.cover-vid{left:884px;top:650px;width:330px;height:186px}
+.cover-vid .play{width:66px;height:66px;margin:-33px 0 0 -33px}.cover-vid .play::after{left:26px;top:19px;border-left-width:21px;border-top-width:14px;border-bottom-width:14px}
+
+/* ===========================================
+   OVERVIEW
+   =========================================== */
+.ogrid{position:absolute;left:60px;right:60px;top:270px;bottom:60px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.ocol{border-radius:32px;padding:34px 32px;background:var(--tint)}
+.ocol.ov{background:var(--t-butter)}.ocol.d1{background:var(--t-mint)}.ocol.d2{background:var(--t-lav)}.ocol.d3{background:var(--t-pink)}
+.od{font:700 21px/1 var(--font);color:var(--deep)}
+.ocol h3{font:800 40px/1.1 var(--font);letter-spacing:-.02em;margin:12px 0 26px}
+.ocol ul{list-style:none;display:grid;gap:16px}
+.ocol li{display:grid;grid-template-columns:82px minmax(0,1fr);gap:10px;font:500 23px/1.35 var(--font);color:var(--ink)}
+.ocol li b{font-weight:800;font-variant-numeric:tabular-nums;color:var(--deep)}
+
+/* ===========================================
+   MAP
+   =========================================== */
+.mapbox{position:absolute;left:60px;top:230px;width:880px;height:630px;border-radius:34px;background:#f1f5f8;overflow:hidden}
+.mapbox svg{width:100%;height:100%;max-width:none;max-height:none;display:block}
+.ml{font:700 25px var(--font);fill:var(--ink);paint-order:stroke;stroke:#f1f5f8;stroke-width:7px;stroke-linejoin:round}
+.mh{font:800 30px var(--font);fill:var(--ink);paint-order:stroke;stroke:#f1f5f8;stroke-width:8px}
+.mw{font:italic 500 22px var(--font);fill:#4f87a6}
+.mr{font:600 19px var(--font);fill:#7a8794}
+.legend{position:absolute;left:980px;top:230px;width:580px;display:grid;gap:12px}
+.lg{border-radius:26px;padding:18px 26px;background:var(--tint)}
+.lg.d1{--tint:var(--t-mint);--deep:#3f7a66;--acc:var(--mint)}.lg.d2{--tint:var(--t-lav);--deep:#5f4fa0;--acc:var(--lav)}.lg.d3{--tint:var(--t-pink);--deep:#a8466f;--acc:var(--pink)}
+.lg h3{display:flex;align-items:center;gap:12px;font:800 24px/1.2 var(--font);color:var(--deep);margin-bottom:8px}
+.lg h3 i{width:30px;height:0;border-top:5px dotted var(--deep)}
+.lg ol{list-style:none;counter-reset:s;display:grid;gap:3px}
+.lg li{counter-increment:s;display:flex;justify-content:space-between;gap:16px;font:500 20px/1.3 var(--font)}
+.lg li span::before{content:counter(s) ". ";font-weight:800;color:var(--deep)}
+.lg li b{font-weight:800;white-space:nowrap}
+.mapslide .mnote{position:absolute;left:70px;top:872px;width:1480px;font:500 18px/1.3 var(--font);color:var(--ink-2)}
+
+/* ===========================================
+   DAY AGENDA — a schedule list with large hanging times
+   =========================================== */
+.apanel{position:absolute;left:60px;top:60px;width:560px;height:800px;border-radius:40px;background:var(--tint);padding:48px 48px 0}
+.an{font:800 28px/1 var(--font);color:var(--deep)}
+.ad{font:600 23px/1 var(--font);color:var(--ink-2);margin-top:12px}
+.at{font:800 82px/1 var(--font);letter-spacing:-.035em;margin-top:28px;color:var(--ink)}
+.am{font:500 23px/1.5 var(--font);color:var(--ink-2);margin-top:22px}
+.aph{left:40px;right:40px;bottom:40px;height:290px;border-radius:28px}
+.sched{position:absolute;left:680px;top:56px;width:880px;list-style:none}
+.sched li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;align-items:baseline;padding:17px 0;border-bottom:2px dashed var(--line)}
+.sched li:last-child{border-bottom:0}
+.tm{font:800 40px/1 var(--font);font-variant-numeric:tabular-nums;color:var(--deep);letter-spacing:-.02em}
+.rt{font:700 29px/1.2 var(--font);color:var(--ink)}
+.rt em{display:inline-block;vertical-align:4px;margin-left:10px;padding:5px 12px;border-radius:999px;border:2px dashed var(--deep);font:700 16px/1 var(--font);font-style:normal;color:var(--deep)}
+.rn{font:500 21px/1.35 var(--font);color:var(--ink-2);margin-top:6px}
+.sched.n8 li{padding:13px 0}
+.sched.n8 .tm{font-size:37px}.sched.n8 .rt{font-size:27px}.sched.n8 .rn{font-size:20px}
+
+/* ===========================================
+   PLACE — photo on one side, notes on the other
+   =========================================== */
+.pph{top:60px;width:720px;height:800px}
+.pl .pph{left:60px}.pr .pph{left:840px}
+.pvid{top:652px;width:360px;height:203px}
+.pl .pvid{left:476px}.pr .pvid{left:790px}
+.col{position:absolute;top:66px;width:680px;height:794px;display:flex;flex-direction:column}
+.pl .col{left:880px}.pr .col{left:70px}
+.col h2.t{margin-top:26px}
+.col .lede{margin-top:20px}
+.tips{margin-top:30px;display:grid;gap:20px}
+.tip{display:grid;grid-template-columns:128px minmax(0,1fr);gap:16px;align-items:baseline}
+.tip b{font:800 21px/1.3 var(--font);color:var(--deep)}
+.tip span{font:500 24px/1.45 var(--font);color:var(--ink)}
+.frow{margin-top:auto;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.fact{padding:14px 20px;border-radius:18px;background:var(--tint);font:700 21px/1.1 var(--font);color:var(--ink);white-space:nowrap}
+.maplink{padding:12px 20px;border-radius:18px;border:2px solid var(--ink);font:700 21px/1.1 var(--font);color:var(--ink);text-decoration:none;white-space:nowrap;transition:background .2s}
+.maplink:hover{background:var(--tint)}
+/* video as the main picture */
+.vhero{border-radius:40px;border:0;box-shadow:none}
+.vhero .play{width:120px;height:120px;margin:-60px 0 0 -60px}
+.vhero .play::after{left:47px;top:35px;border-left-width:38px;border-top-width:25px;border-bottom-width:25px}
+.vhero .vl{left:22px;bottom:22px;font-size:19px;padding:11px 18px}
+
+/* ===========================================
+   FOOD + TIPS grids
+   =========================================== */
+.fgrid,.tgrid{position:absolute;left:60px;right:60px;top:250px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.fcard,.tcard{border-radius:32px;padding:34px 34px;min-height:250px}
+.fcard h3,.tcard h3{font:800 36px/1.15 var(--font);letter-spacing:-.02em;color:var(--ink)}
+.fcard p,.tcard p{font:500 23px/1.5 var(--font);color:var(--ink-2);margin-top:14px}
+.fcard:nth-child(6n+1),.tcard:nth-child(6n+1){background:var(--t-butter)}
+.fcard:nth-child(6n+2),.tcard:nth-child(6n+2){background:var(--t-mint)}
+.fcard:nth-child(6n+3),.tcard:nth-child(6n+3){background:var(--t-pink)}
+.fcard:nth-child(6n+4),.tcard:nth-child(6n+4){background:var(--t-lav)}
+.fcard:nth-child(6n+5),.tcard:nth-child(6n+5){background:var(--t-sky)}
+.fcard:nth-child(6n+6),.tcard:nth-child(6n+6){background:var(--t-peach)}
+
+/* ===========================================
+   CREDITS
+   =========================================== */
+.cgrid{position:absolute;left:70px;right:70px;top:250px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px}
+.cgrid h3{font:800 24px/1.2 var(--font);color:var(--deep);margin-bottom:14px}
+.cgrid ul{list-style:none;display:grid;gap:7px}
+.cgrid li{font:500 17px/1.4 var(--font);color:var(--ink-2)}
+.cgrid a{color:var(--ink);font-weight:700;text-decoration:none}
+
+/* ===========================================
+   CHROME — section pills (right edge) + footer
+   =========================================== */
+.pills{position:absolute;left:1760px;top:0;width:62px;height:1080px;display:flex;flex-direction:column;justify-content:center;gap:14px;z-index:5}
+.pill{width:62px;height:118px;border:0;border-radius:999px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:height .6s var(--ease),filter .2s;font-family:var(--font)}
+.pill span{writing-mode:vertical-rl;transform:rotate(180deg);font:700 18px/1 var(--font);color:var(--ink);opacity:.55;white-space:nowrap}
+.pill.on{height:300px}.pill.on span{opacity:1}
+.pill:hover{filter:brightness(.97)}
+.pill.s0{background:var(--butter)}.pill.s1{background:var(--mint)}.pill.s2{background:var(--lav)}.pill.s3{background:var(--pink)}.pill.s4{background:var(--peach)}
+.foot{position:absolute;left:140px;top:1024px;width:1570px;display:flex;justify-content:space-between;font:600 19px/1 var(--font);color:#4a5866;z-index:5}
+
+/* deck controls (outside stage) */
+.deck-controls{display:flex;align-items:center;gap:14px;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.82);box-shadow:0 6px 20px rgba(30,50,70,.16);font:700 15px/1 var(--font);color:var(--ink);transition:opacity .4s}
+.deck-controls button{width:40px;height:40px;border-radius:50%;border:0;background:#fff;font:700 24px/1 var(--font);color:var(--ink);cursor:pointer}
+.deck-controls button:focus-visible,.pill:focus-visible,.vid:focus-visible,.maplink:focus-visible{outline:3px solid #2b6cb0;outline-offset:3px}
+.deck-controls.idle{opacity:0;pointer-events:none}
+:fullscreen .deck-controls{display:none}
+
+/* lightbox player */
+.lb{position:fixed;inset:0;z-index:2000;background:rgba(15,25,35,.84);display:none;align-items:center;justify-content:center;padding:3vh 3vw}
+.lb.open{display:flex}
+.lb-in{width:min(94vw,150vh)}
+.lb-frame{position:relative;aspect-ratio:16/9;background:#000;border-radius:18px;overflow:hidden}
+.lb-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.lb-bar{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font:600 16px/1 var(--font)}
+.lb-bar a{color:#fff}
+.lb-bar button{padding:10px 18px;border-radius:999px;border:0;background:#fff;color:var(--ink);font:700 16px/1 var(--font);cursor:pointer}
+
+/* inline editing */
+.edit-hotzone{position:fixed;top:0;left:0;width:80px;height:80px;z-index:10000;cursor:pointer}
+.edit-toggle{position:fixed;top:16px;left:16px;z-index:10001;padding:10px 16px;border-radius:999px;border:0;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.18);font:700 15px/1 var(--font);color:var(--ink);opacity:0;pointer-events:none;transition:opacity .3s;cursor:pointer}
+.edit-toggle.show,.edit-toggle.active{opacity:1;pointer-events:auto}
+.edit-toggle.active{background:#1f2a37;color:#fff}
+body.editing [contenteditable="true"]{outline:2px dashed rgba(43,108,176,.5);outline-offset:4px;border-radius:6px}
+
+/* ===========================================
+   MOTION — one calm entrance per slide
+   =========================================== */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.slide.visible .reveal{opacity:1;transform:none}
+.r1{transition-delay:.08s}.r2{transition-delay:.18s}.r3{transition-delay:.3s}.r4{transition-delay:.42s}
+.tips .reveal:nth-child(1),.sched li:nth-child(1),.ocol:nth-child(1),.fcard:nth-child(1),.tcard:nth-child(1),.lg:nth-child(1){transition-delay:.35s}
+.tips .reveal:nth-child(2),.sched li:nth-child(2),.ocol:nth-child(2),.fcard:nth-child(2),.tcard:nth-child(2),.lg:nth-child(2){transition-delay:.43s}
+.tips .reveal:nth-child(3),.sched li:nth-child(3),.ocol:nth-child(3),.fcard:nth-child(3),.tcard:nth-child(3),.lg:nth-child(3){transition-delay:.51s}
+.sched li:nth-child(4),.ocol:nth-child(4),.fcard:nth-child(4),.tcard:nth-child(4){transition-delay:.59s}
+.sched li:nth-child(5),.fcard:nth-child(5),.tcard:nth-child(5){transition-delay:.67s}
+.sched li:nth-child(6),.fcard:nth-child(6),.tcard:nth-child(6){transition-delay:.75s}
+.sched li:nth-child(7){transition-delay:.83s}.sched li:nth-child(8){transition-delay:.91s}
+.frow.reveal{transition-delay:.62s}
+.wipe{clip-path:inset(0 0 100% 0 round 40px);transition:clip-path 1.2s var(--ease) .1s}
+.slide.visible .wipe{clip-path:inset(0 0 0 0 round 40px)}
+.wipe img{transform:scale(1.08);transition:transform 2.4s var(--ease)}
+.slide.visible .wipe img{transform:none}
+.pop{opacity:0;transform:translateY(20px) scale(.94);transition:opacity .7s var(--ease) .55s,transform .8s var(--ease) .55s}
+.slide.visible .pop{opacity:1;transform:none}
+.deck-controls #swap{padding:10px 14px;border-radius:999px;background:#fff;color:var(--ink);font:700 14px/1 var(--font);text-decoration:none;white-space:nowrap}
+
+</style>
+</head>
+<body>
+<div class="deck-viewport">
+  <main class="deck-stage" id="deckStage">
+<section class="slide cover ov" data-sec="0" aria-label="Bìa">
+<div class="card">
+  <div class="copy">
+    <span class="chip reveal r1"><i></i>11 — 13.12.2026 · mùa dã quỳ</span>
+    <h1 class="reveal r2">Đà Lạt,<br><span>chậm lại.</span></h1>
+    <p class="lede big reveal r3">Ba ngày chữa lành bằng xe máy: hồ sớm, đồi chè, rừng thông, nhà thờ hồng — đi nhẹ nhàng, chụp thật nhiều ảnh.</p>
+    <div class="facts3 reveal r4">
+      <div class="fact3">Lên xe<b>23:00 · 10.12</b></div>
+      <div class="fact3 m">Ở Lanani<b>7 Phan Đình Phùng</b></div>
+      <div class="fact3 p">Về<b>15:00 · 13.12</b></div>
+    </div>
+  </div>
+  <figure class="ph cover-ph wipe"><img src="assets/cover.jpg" alt="Nhà thờ Domaine de Marie dưới trời xanh"><span class="tag">Ảnh 06/2026</span></figure>
+  <a class="vid cover-vid pop" href="https://www.youtube.com/watch?v=wwAPOuyI3tg" target="_blank" rel="noopener" data-yt="wwAPOuyI3tg" aria-label="Xem video: Đà Lạt 2026 – Thành Phố Sương Mù Đẹp Nhất Việt Nam | Flycam 4K"><img src="assets/v-wwAPOuyI3tg.jpg" alt=""><span class="play" aria-hidden="true"></span><span class="vl">Đà Lạt từ trên cao · 4:39</span></a>
+</div></section>
+<section class="slide overview ov" data-sec="0" aria-label="Tổng quan">
+<div class="card">
+  <span class="chip reveal r1"><i></i>Tổng quan</span>
+  <h2 class="t reveal r2">Cả chuyến đi trong một trang</h2>
+  <div class="ogrid"><div class="ocol ov reveal"><p class="od">Thứ Năm · 10.12</p><h3>Lên đường</h3><ul><li><b>23:00</b><span>Xe Thành Bưởi</span></li><li><b></b><span>Ngủ trên xe ~6 tiếng</span></li><li><b></b><span>Mặc sẵn áo ấm</span></li></ul></div><div class="ocol d1 reveal"><p class="od">Thứ Sáu · 11.12</p><h3>Chậm lại</h3><ul><li><b>05:00</b><span>Nhận phòng, hồ Xuân Hương</span></li><li><b>08:00</b><span>Domaine → Vườn hoa</span></li><li><b>12:00</b><span>Ngủ trưa 2 tiếng</span></li><li><b>14:30</b><span>Ga → Lâm Viên</span></li><li><b>18:30</b><span>Chợ đêm</span></li></ul></div><div class="ocol d2 reveal"><p class="od">Thứ Bảy · 12.12</p><h3>Mây &amp; thiền</h3><ul><li><b>04:45</b><span>Cầu Đất (tuỳ chọn)</span></li><li><b>08:30</b><span>Chùa Linh Phước</span></li><li><b>12:00</b><span>Ngủ trưa 2 tiếng</span></li><li><b>14:15</b><span>Datanla → Trúc Lâm</span></li><li><b>17:00</b><span>Hồ Tuyền Lâm</span></li></ul></div><div class="ocol d3 reveal"><p class="od">Chủ Nhật · 13.12</p><h3>Quà &amp; về</h3><ul><li><b>08:30</b><span>Nhà thờ Con Gà</span></li><li><b>09:30</b><span>Chợ Đà Lạt</span></li><li><b>12:00</b><span>Trả phòng</span></li><li><b>15:00</b><span>Xe về</span></li></ul></div></div>
+</div></section>
+<section class="slide mapslide ov" data-sec="0" aria-label="Bản đồ">
+<div class="card">
+  <span class="chip reveal r1"><i></i>Bản đồ & thứ tự đi</span>
+  <h2 class="t reveal r2">Mỗi ngày một hướng, không đi vòng</h2>
+  <div class="mapbox reveal r3">
+    <svg viewBox="0 0 900 700" role="img" aria-label="Bản đồ các điểm đến quanh khách sạn, nối theo thứ tự đi mỗi ngày">
+      <defs><clipPath id="mclip"><rect width="900" height="700" rx="0"/></clipPath></defs>
+      <g clip-path="url(#mclip)">
+        <path d="M358 240 L370 250 L399 243 L424 256 L444 256 L452 248 L465 251 L492 243 L497 235 L507 238 L535 230 L546 189 L565 158 L579 116 L622 59 L618 44 L606 45 L577 68 L576 82 L570 73 L562 84 L543 88 L556 113 L519 182 L479 196 L452 217 L417 218 L400 202 L387 204 L358 240 Z" fill="#cfe6f2" stroke="#9fc4da" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M-164 1028 L-157 1040 L-135 1046 L-147 1076 L-92 1053 L-94 1068 L-78 1059 L-72 1073 L-64 1074 L-68 1054 L-54 1055 L-51 1050 L-62 1032 L-57 1010 L-57 970 L-19 987 L-17 976 L-35 959 L-36 944 L-21 931 L-3 950 L-6 933 L5 936 L23 929 L23 926 L9 920 L16 905 L-1 903 L-11 876 L-4 838 L23 828 L34 847 L50 858 L51 851 L37 825 L48 823 L52 815 L61 818 L68 838 L78 848 L76 841 L84 831 L70 784 L80 778 L131 779 L137 791 L127 809 L140 814 L146 832 L154 786 L173 791 L190 808 L187 816 L196 815 L195 802 L173 773 L175 739 L183 726 L160 728 L131 691 L174 685 L161 649 L148 637 L147 626 L167 603 L218 573 L229 577 L239 590 L240 606 L202 645 L220 653 L223 660 L239 657 L254 639 L267 643 L284 687 L269 725 L259 729 L222 718 L248 745 L254 760 L250 775 L233 790 L230 816 L250 795 L286 798 L274 784 L275 745 L286 733 L318 720 L313 705 L329 711 L334 693 L342 684 L353 683 L345 665 L328 676 L309 670 L307 656 L322 619 L339 611 L344 599 L395 634 L358 592 L351 557 L326 542 L311 547 L295 544 L292 551 L285 532 L280 538 L278 521 L260 518 L254 501 L259 491 L253 486 L249 466 L241 462 L262 452 L246 448 L229 458 L202 452 L221 466 L239 495 L233 505 L238 520 L213 527 L193 511 L193 538 L188 541 L157 530 L140 505 L121 500 L108 506 L102 499 L106 491 L120 478 L150 472 L157 452 L156 447 L152 447 L140 455 L140 443 L129 432 L128 410 L141 406 L153 393 L142 368 L148 361 L139 366 L129 388 L115 394 L107 389 L97 409 L90 413 L64 406 L56 398 L58 390 L41 408 L78 427 L84 451 L80 471 L69 482 L41 479 L22 487 L5 466 L-3 476 L-12 479 L5 489 L7 495 L-3 499 L-16 493 L-10 512 L-22 522 L-14 526 L-2 517 L-3 528 L2 528 L16 513 L42 499 L54 505 L73 501 L104 522 L142 532 L143 546 L162 575 L130 617 L123 620 L102 601 L110 616 L96 624 L81 605 L75 608 L109 651 L74 641 L75 646 L91 654 L98 665 L97 691 L56 693 L48 679 L38 682 L24 674 L18 658 L4 666 L-14 660 L-15 652 L-22 662 L-54 651 L-57 637 L-62 650 L-68 649 L-71 634 L-87 627 L-76 637 L-76 643 L-91 638 L-82 652 L-38 680 L-21 679 L-25 690 L7 693 L37 715 L75 722 L103 719 L110 726 L108 737 L102 744 L43 762 L-2 743 L-9 752 L29 771 L36 792 L14 806 L-8 801 L-15 808 L-30 809 L-74 782 L-78 768 L-75 760 L-92 725 L-85 756 L-88 770 L-92 777 L-110 776 L-129 764 L-125 773 L-130 775 L-116 778 L-108 790 L-90 789 L-79 795 L-64 823 L-91 832 L-136 837 L-118 844 L-71 848 L-42 835 L-35 849 L-76 888 L-92 883 L-136 896 L-157 895 L-135 903 L-84 902 L-72 905 L-72 916 L-87 937 L-101 936 L-96 951 L-104 960 L-115 964 L-134 948 L-141 955 L-122 974 L-123 983 L-91 977 L-88 995 L-95 1017 L-140 1037 L-164 1028 Z" fill="#cfe6f2" stroke="#9fc4da" stroke-width="3" stroke-linejoin="round"/>
+        <text x="550" y="154" text-anchor="middle" class="mw">hồ Xuân Hương</text>
+        <text x="130" y="640" class="mw">hồ Tuyền Lâm</text>
+        <path d="M40 392 H860" stroke="#c9d7e3" stroke-width="3" stroke-dasharray="4 12"/>
+        <text x="40" y="378" class="mr">≈ 3 km đèo Prenn (rút gọn)</text>
+        <polyline points="300,150 217,65 573,54 300,150 653,212 484,262 343,179 300,150" fill="none" stroke="#3f7a66" stroke-width="5" stroke-dasharray="2 13" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/><polyline points="300,150 553,529 300,475 300,150" fill="none" stroke="#6a5aa8" stroke-width="5" stroke-dasharray="2 13" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/><polyline points="300,150 352,310 343,179 300,150" fill="none" stroke="#b0517f" stroke-width="5" stroke-dasharray="2 13" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>
+        <g><path d="M680 164 H862" stroke="#6a5aa8" stroke-width="5" stroke-dasharray="2 13" stroke-linecap="round"/><path d="M850 152 L866 164 L850 176" fill="none" stroke="#6a5aa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+           <text x="862" y="140" text-anchor="end" class="ml">Linh Phước 11 km</text></g>
+        <g><path d="M700 300 L858 362" stroke="#6a5aa8" stroke-width="5" stroke-dasharray="2 13" stroke-linecap="round"/><path d="M842 366 L862 364 L850 348" fill="none" stroke="#6a5aa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+           <text x="862" y="330" text-anchor="end" class="ml">Cầu Đất 28 km</text></g>
+        <circle cx="217" cy="65" r="15" fill="#a8d4c4" stroke="#3f7a66" stroke-width="4"/><circle cx="573" cy="54" r="15" fill="#a8d4c4" stroke="#3f7a66" stroke-width="4"/><circle cx="653" cy="212" r="15" fill="#a8d4c4" stroke="#3f7a66" stroke-width="4"/><circle cx="484" cy="262" r="15" fill="#a8d4c4" stroke="#3f7a66" stroke-width="4"/><circle cx="343" cy="179" r="15" fill="#a8d4c4" stroke="#3f7a66" stroke-width="4"/><circle cx="553" cy="529" r="15" fill="#c9c0e8" stroke="#6a5aa8" stroke-width="4"/><circle cx="300" cy="475" r="15" fill="#c9c0e8" stroke="#6a5aa8" stroke-width="4"/><circle cx="352" cy="310" r="15" fill="#f0b4d4" stroke="#b0517f" stroke-width="4"/><text x="217" y="39" text-anchor="middle" class="ml">Domaine de Marie</text><text x="597" y="62" text-anchor="start" class="ml">Vườn hoa</text><text x="677" y="220" text-anchor="start" class="ml">Ga Đà Lạt</text><text x="484" y="306" text-anchor="middle" class="ml">Lâm Viên</text><text x="367" y="187" text-anchor="start" class="ml">Chợ đêm</text><text x="577" y="537" text-anchor="start" class="ml">Datanla</text><text x="276" y="483" text-anchor="end" class="ml">Trúc Lâm</text><text x="328" y="318" text-anchor="end" class="ml">Nhà thờ Con Gà</text>
+        <g><circle cx="300" cy="150" r="24" fill="#1f2a37"/><path d="M300 136 l4.5 9.5 10.5 1 -8 7 2.5 10.5 -9.5 -5.5 -9.5 5.5 2.5 -10.5 -8 -7 10.5 -1z" fill="#ffe6a7"/>
+        <text x="300" y="114" text-anchor="middle" class="mh">Lanani</text></g>
+        <g transform="translate(40 660)"><path d="M0 0 H165" stroke="#5b6673" stroke-width="4"/><path d="M0 -8 V8 M165 -8 V8" stroke="#5b6673" stroke-width="4"/><text x="179" y="8" class="mr">1 km</text></g>
+      </g>
+    </svg>
+  </div>
+  <div class="legend"><div class="lg d1 reveal"><h3><i></i>Ngày 1 · Chậm lại</h3><ol><li><span>Hồ Xuân Hương (đi bộ)</span><b>600 m</b></li><li><span>Domaine de Marie</span><b>~1 km</b></li><li><span>Vườn hoa</span><b>+3,7 km</b></li><li><span>Ga Đà Lạt (chiều)</span><b>3,5 km</b></li><li><span>Quảng trường Lâm Viên</span><b>+1,2 km</b></li><li><span>Chợ đêm</span><b>+1,3 km</b></li></ol></div><div class="lg d2 reveal"><h3><i></i>Ngày 2 · Mây &amp; thiền</h3><ol><li><span>Đồi chè Cầu Đất</span><b>28 km</b></li><li><span>Chùa Linh Phước</span><b>+18 km</b></li><li><span>Thác Datanla (chiều)</span><b>7 km</b></li><li><span>Thiền viện Trúc Lâm</span><b>+2,6 km</b></li></ol></div><div class="lg d3 reveal"><h3><i></i>Ngày 3 · Quà &amp; về</h3><ol><li><span>Nhà thờ Con Gà</span><b>2,2 km</b></li><li><span>Chợ Đà Lạt</span><b>+1,1 km</b></li></ol></div></div>
+  <p class="mnote reveal">Khoảng cách theo đường xe chạy, tính từ khách sạn hoặc từ điểm trước (+). Nét chấm chỉ thứ tự đi, không phải đường thật.</p>
+</div></section>
+<section class="slide agenda d1" data-sec="1" aria-label="Ngày 1 — Chậm lại">
+<div class="card">
+  <div class="apanel reveal r1">
+    <p class="an">Ngày 1</p>
+    <p class="ad">Thứ Sáu · 11.12</p>
+    <h2 class="at">Chậm lại</h2>
+    <p class="am">Có phòng ngay từ 5h. Sáng đi phía tây và bắc hồ, trưa ngủ 2 tiếng, chiều đi phía đông hồ.</p>
+    <figure class="ph aph"><img src="assets/d1panel.jpg" alt="Chậm lại"><span class="tag">Ảnh 09/2022</span></figure>
+  </div>
+  <ol class="sched n8"><li class="reveal"><b class="tm">05:00</b><div><p class="rt">Nhận phòng, ra hồ đón bình minh</p><p class="rn">Tắm nước ấm · đi bộ ~600 m ra hồ Xuân Hương</p></div></li><li class="reveal"><b class="tm">07:00</b><div><p class="rt">Bánh mì xíu mại Hoàng Diệu</p><p class="rn">~500 m phía tây khách sạn</p></div></li><li class="reveal"><b class="tm">08:00</b><div><p class="rt">Nhà thờ Domaine de Marie</p><p class="rn">~1 km · sáng Thứ Sáu vắng, nắng đẹp</p></div></li><li class="reveal"><b class="tm">09:30</b><div><p class="rt">Vườn hoa thành phố <em>tuỳ chọn</em></p><p class="rn">+3,7 km · bờ bắc hồ</p></div></li><li class="reveal"><b class="tm">11:30</b><div><p class="rt">Ăn trưa, ngủ trưa 12h – 14h</p><p class="rn">+2,8 km về khách sạn</p></div></li><li class="reveal"><b class="tm">14:30</b><div><p class="rt">Ga Đà Lạt</p><p class="rn">3,5 km · tàu cổ đi Trại Mát nếu thích</p></div></li><li class="reveal"><b class="tm">16:45</b><div><p class="rt">Quảng trường Lâm Viên</p><p class="rn">+1,2 km · hoàng hôn bên hồ</p></div></li><li class="reveal"><b class="tm">18:30</b><div><p class="rt">Chợ đêm &amp; lẩu gà lá é</p><p class="rn">+1,3 km · cách khách sạn ~300 m</p></div></li></ol>
+</div></section>
+<section class="slide place pl d1" data-sec="1" aria-label="Hồ Xuân Hương lúc bình minh">
+<div class="card">
+  <figure class="ph pph wipe"><img src="assets/xuanhuong.jpg" alt="Hồ Xuân Hương lúc bình minh"><span class="tag">Ảnh 08/2026</span></figure><a class="vid pvid pop" href="https://www.youtube.com/watch?v=3FE0B1vQUzQ" target="_blank" rel="noopener" data-yt="3FE0B1vQUzQ" aria-label="Xem video: Bình minh đang lên trên hồ Xuân Hương Dalat"><img src="assets/v-3FE0B1vQUzQ.jpg" alt=""><span class="play" aria-hidden="true"></span><span class="vl">Video · 3:18</span></a>
+  <div class="col">
+    <div class="chips"><span class="chip reveal r1"><i></i>Ngày 1 · 05:30 – 07:00</span></div>
+    <h2 class="t reveal r2">Hồ Xuân Hương lúc bình minh</h2>
+    <p class="lede reveal r3">Nhận phòng, tắm nước ấm rồi đi bộ ra hồ: mặt nước bốc sương, rặng thông in bóng — cách chữa lành nhẹ nhất sau một đêm ngủ xe.</p>
+    <div class="tips"><div class="tip reveal"><b>Chụp</b><span>Trời sáng khoảng 6h; đứng ngược hướng mặt trời để bắt sương vàng trên mặt hồ.</span></div><div class="tip reveal"><b>Đi bộ</b><span>Mép hồ gần chợ chỉ ~600 m; dạo một đoạn rồi đi ăn sáng.</span></div><div class="tip reveal"><b>Ăn sáng</b><span>Bánh mì xíu mại phố Hoàng Diệu, cách khách sạn ~500 m.</span></div></div>
+    <div class="frow reveal"><span class="fact">~600 m · đi bộ 10 phút</span><a class="maplink" href="https://www.google.com/maps/search/?api=1&query=H%E1%BB%93%20Xu%C3%A2n%20H%C6%B0%C6%A1ng%2C%20%C4%90%C3%A0%20L%E1%BA%A1t" target="_blank" rel="noopener">Mở bản đồ ↗</a></div>
+  </div>
+</div></section>
+<section class="slide place pr d1" data-sec="1" aria-label="Nhà thờ Domaine de Marie">
+<div class="card">
+  <figure class="ph pph wipe"><img src="assets/domaine.jpg" alt="Nhà thờ Domaine de Marie"><span class="tag">Ảnh 06/2026</span></figure><a class="vid pvid pop" href="https://www.youtube.com/watch?v=IY0lUxxfKmI" target="_blank" rel="noopener" data-yt="IY0lUxxfKmI" aria-label="Xem video: NHÀ THỜ DOMAINE DE MARIE – NÉT HỒNG GIỮA TRÁI TIM ĐÀ LẠT"><img src="assets/v-IY0lUxxfKmI.jpg" alt=""><span class="play" aria-hidden="true"></span><span class="vl">Video · 6:33</span></a>
+  <div class="col">
+    <div class="chips"><span class="chip reveal r1"><i></i>Ngày 1 · 08:00 – 09:00</span></div>
+    <h2 class="t reveal r2">Nhà thờ Domaine de Marie</h2>
+    <p class="lede reveal r3">Nhà thờ màu hồng trên đồi Mai Anh, kiến trúc Pháp pha mái nhà sàn — ngay gần chỗ ăn sáng, sáng Thứ Sáu vắng người.</p>
+    <div class="tips"><div class="tip reveal"><b>Chụp</b><span>Lối dốc có hàng cây dẫn lên mặt tiền hồng; thử góc chéo từ sân bên hông.</span></div><div class="tip reveal"><b>Lưu ý</b><span>Là nơi hành lễ: đang có lễ thì chụp bên ngoài, giữ yên lặng.</span></div><div class="tip reveal"><b>Tiếp theo</b><span>Chạy 3,7 km sang Vườn hoa ở bờ bắc hồ.</span></div></div>
+    <div class="frow reveal"><span class="fact">Từ Hoàng Diệu ~1 km</span><span class="fact">Cách khách sạn 1,8 km</span><a class="maplink" href="https://www.google.com/maps/search/?api=1&query=Nh%C3%A0%20th%E1%BB%9D%20Domaine%20de%20Marie%2C%20%C4%90%C3%A0%20L%E1%BA%A1t" target="_blank" rel="noopener">Mở bản đồ ↗</a></div>
+  </div>
+</div></section>
+<section class="slide place pl d1" data-sec="1" aria-label="Vườn hoa thành phố">
+<div class="card">
+  <a class="vid pph vhero wipe" href="https://www.youtube.com/watch?v=mX_fcYRLjQI" target="_blank" rel="noopener" data-yt="mX_fcYRLjQI" aria-label="Xem video: Đi một vòng Vườn Hoa Thành Phố Đà Lạt - cảnh nào cũng mê"><img src="assets/vh-mX_fcYRLjQI.jpg" alt=""><span class="play" aria-hidden="true"></span><span class="vl">Video đăng 7 tháng trước · bấm để xem</span></a>
+  <div class="col">
+    <div class="chips"><span class="chip reveal r1"><i></i>Ngày 1 · 09:30 – 10:45</span><span class="opt reveal r1">tuỳ chọn</span></div>
+    <h2 class="t reveal r2">Vườn hoa thành phố</h2>
+    <p class="lede reveal r3">Nắng sáng dịu, vườn đang dựng tiểu cảnh cho Festival Hoa nên có nhiều góc mới để chụp.</p>
+    <div class="tips"><div class="tip reveal"><b>Chụp</b><span>Cổng hoa và thảm hoa gần lối vào, ánh sáng 9–10h rất đẹp.</span></div><div class="tip reveal"><b>Thời gian</b><span>Dạo khoảng 1 tiếng, rồi về ăn trưa và ngủ trưa 12h – 14h.</span></div><div class="tip reveal"><b>Lưu ý</b><span>Festival trưng bày từ 18/12 — có khu có thể đang thi công.</span></div></div>
+    <div class="frow reveal"><span class="fact">Từ Domaine +3,7 km</span><span class="fact">Về khách sạn 2,8 km</span><a class="maplink" href="https://www.google.com/maps/search/?api=1&query=V%C6%B0%E1%BB%9Dn%20hoa%20th%C3%A0nh%20ph%E1%BB%91%20%C4%90%C3%A0%20L%E1%BA%A1t" target="_blank" rel="noopener">Mở bản đồ ↗</a></div>
+  </div>
+</div></section>
+<section class="slide place pr d1" data-sec="1" aria-label="Ga Đà Lạt">
+<div class="card">
+  <figure class="ph pph wipe"><img src="assets/ga.jpg" alt="Ga Đà Lạt"><span class="tag">Ảnh 05/2023</span></figure><a class="vid pvid pop" href="https://www.youtube.com/watch?v=e1Xyz8fom8U" target="_blank" rel="noopener" data-yt="e1Xyz8fom8U" aria-label="Xem video: nhà ga xe lửa Đà Lạt và tuyến đường sắt đi Trại Mát"><img src="assets/v-e1Xyz8fom8U.jpg" alt=""><span class="play" aria-hidden="true"></span><span class="vl">Video · 4:53</span></a>
+  <div class="col">
+    <div class="chips"><span class="chip reveal r1"><i></i>Ngày 1 · 14:30 – 16:30</span></div>
+    <h2 class="t reveal r2">Ga Đà Lạt</h2>
+    <p class="lede reveal r3">Ngủ trưa dậy là đi: nhà ga cổ thời Pháp với ba mái nhọn, sân ga có toa tàu gỗ — chụp ảnh vintage mà gần như không phải đi bộ.</p>
+    <div class="tips"><div class="tip reveal"><b>Chụp</b><span>Đứng ở sân trước để lấy trọn ba mái; bên trong có toa gỗ và ghế chờ cổ.</span></div><div class="tip reveal"><b>Đi tàu</b><span>Tuỳ chọn: tàu cổ ra Trại Mát và quay về mất khoảng 2 tiếng; xem giờ tại quầy vé.</span></div><div class="tip reveal"><b>Tiếp theo</b><span>Chạy về phía hồ 1,2 km là tới Lâm Viên.</span></div></div>
+    <div class="frow reveal"><span class="fact">3,5 km từ khách sạn · 10 phút</span><a class="maplink" href="https://www.google.com/maps/search/?api=1&query=Ga%20%C4%90%C3%A0%20L%E1%BA%A1t" target="_blank" rel="noopener">Mở bản đồ ↗</a></div>
+  </div>
+</div></section>
+<section class="slide place pl d1" data-sec="1" aria-label="Quảng trường Lâm Viên">
+<div class="card">
+  <a class="vid pph vhero wipe" href="https://www.youtube.com/watch?v=jR4TinOA75o" target="_blank" rel="noopener" data-yt="jR4TinOA75o" aria-label="Xem video: Toàn cảnh Hoa Dã Quỳ ở Quảng trường Lâm Viên Đà Lạt"><img src="assets/vh-jR4TinOA75o.jpg" alt=""><span class="play" aria-hidden="true"></span><span class="vl">Video đăng 4 tháng trước · bấm để xem</span></a>
+  <div class="col">
+    <div class="chips"><span class="chip reveal r1"><i></i>Ngày 1 · 16:45 – 18:00</span></div>
+    <h2 class="t reveal r2">Quảng trường Lâm Viên</h2>
+    <p class="lede reveal r3">Nụ atiso và bông dã quỳ bằng kính nhìn ra hồ — chỗ ngắm hoàng hôn không cần leo dốc.</p>
+    <div class="tips"><div class="tip reveal"><b>Chụp</b><span>Ngồi bậc thang hướng ra hồ, lấy bông dã quỳ kính làm tiền cảnh.</span></div><div class="tip reveal"><b>Mùa này</b><span>Tháng 12 vẫn còn dã quỳ vàng ven đường — thấy đẹp là dừng xe chụp.</span></div><div class="tip reveal"><b>Lưu ý</b><span>Festival Hoa khai mạc ở đây ngày 20/12; bạn đi trước nên còn vắng.</span></div></div>
+    <div class="frow reveal"><span class="fact">Từ Ga +1,2 km · 4 phút</span><a class="maplink" href="https://www.google.com/maps/search/?api=1&query=Qu%E1%BA%A3ng%20tr%C6%B0%E1%BB%9Dng%20L%C3%A2m%20Vi%C3%AAn%2C%20%C4%90%C3%A0%20L%E1%BA%A1t" target="_blank" rel="noopener">Mở bản đồ ↗</a></div>
+  </div>
+</div></section>
+<section class="slide place pr d1" data-sec="1" aria-label="Chợ đêm &amp; ăn tối">
+<div class="card">
+  <figure class="ph pph wipe"><img src="assets/chodem.jpg" alt="Chợ đêm &amp; ăn tối"><span class="tag">Ảnh 10/2026</span></figure><a class="vid pvid pop" href="https://www.youtube.com/watch?v=t31Qierwf7c" target="_blank" rel="noopener" data-yt="t31Qierwf7c" aria-label="Xem video: Càn Quét Chợ Đêm Đà Lạt Lúc 12H Đêm, Món Ngon Nhất Định Phải Thử | Vi vu cùng Yuhi"><img src="assets/v-t31Qierwf7c.jpg" alt=""><span class="play" aria-hidden="true"></span><span class="vl">Video · 6:01</span></a>
+  <div class="col">
+    <div class="chips"><span class="chip reveal r1"><i></i>Ngày 1 · 18:30 – 21:00</span></div>
+    <h2 class="t reveal r2">Chợ đêm &amp; ăn tối</h2>
+    <p class="lede reveal r3">Khu chợ đêm dưới chân chợ Đà Lạt, chỉ ~300 m từ khách sạn — ăn vặt nóng hổi rồi đi bộ về ngủ.</p>
+    <div class="tips"><div class="tip reveal"><b>Ăn vặt</b><span>Bánh tráng nướng, sữa đậu nành nóng, bắp nướng, xiên que.</span></div><div class="tip reveal"><b>Ăn tối</b><span>Lẩu gà lá é — Tao Ngộ có nhiều chi nhánh, ấm bụng sau ngày dài.</span></div><div class="tip reveal"><b>Lưu ý</b><span>Hỏi giá trước khi gọi; quán trong hẻm thường rẻ hơn mặt chợ.</span></div></div>
+    <div class="frow reveal"><span class="fact">Từ Lâm Viên +1,3 km</span><span class="fact">Về khách sạn ~300 m</span><a class="maplink" href="https://www.google.com/maps/search/?api=1&query=Ch%E1%BB%A3%20%C4%91%C3%AAm%20%C4%90%C3%A0%20L%E1%BA%A1t" target="_blank" rel="noopener">Mở bản đồ ↗</a></div>
+  </div>
+</div></section>
+<section class="slide agenda d2" data-sec="2" aria-label="Ngày 2 — Mây &amp; thiền">
+<div class="card">
+  <div class="apanel reveal r1">
+    <p class="an">Ngày 2</p>
+    <p class="ad">Thứ Bảy · 12.12</p>
+    <h2 class="at">Mây &amp; thiền</h2>
+    <p class="am">Sáng đi về phía đông (Cầu Đất, Trại Mát), trưa ngủ 2 tiếng, chiều đi về phía nam (đèo Prenn, hồ Tuyền Lâm).</p>
+    <figure class="ph aph"><img src="assets/d2panel.jpg" alt="Mây &amp; thiền"><span class="tag">Ảnh 02/2022</span></figure>
+  </div>
+  <ol class="sched n8"><li class="reveal"><b class="tm">04:45</b><div><p class="rt">Săn mây đồi chè Cầu Đất <em>tuỳ chọn</em></p><p class="rn">28 km · ~55 phút, trời tối có sương</p></div></li><li class="reveal"><b class="tm">08:30</b><div><p class="rt">Chùa Linh Phước</p><p class="rn">Trên đường về · +18 km</p></div></li><li class="reveal"><b class="tm">10:00</b><div><p class="rt">Về trung tâm, cà phê</p><p class="rn">+11 km · ngồi chill gần hồ</p></div></li><li class="reveal"><b class="tm">11:30</b><div><p class="rt">Ăn trưa, ngủ trưa 12h – 14h</p><p class="rn">Nạp lại năng lượng</p></div></li><li class="reveal"><b class="tm">14:15</b><div><p class="rt">Máng trượt thác Datanla <em>tuỳ chọn</em></p><p class="rn">7 km về phía nam, đèo Prenn</p></div></li><li class="reveal"><b class="tm">15:30</b><div><p class="rt">Thiền viện Trúc Lâm</p><p class="rn">+2,6 km · hoặc cáp treo từ đồi Robin</p></div></li><li class="reveal"><b class="tm">17:00</b><div><p class="rt">Hoàng hôn hồ Tuyền Lâm</p><p class="rn">Bến hồ ngay dưới thiền viện</p></div></li><li class="reveal"><b class="tm">18:30</b><div><p class="rt">Về trung tâm ăn tối</p><p class="rn">6,6 km · đổ xăng sẵn cho mai</p></div></li></ol>
+</div></section>
+<section class="slide place pl d2" data-sec="2" aria-label="Săn mây đồi chè Cầu Đất">
+<div class="card">
+  <a class="vid pph vhero wipe" href="https://www.youtube.com/watch?v=WazWfq5Zdw8" target="_blank" rel="noopener" data-yt="WazWfq5Zdw8" aria-label="Xem video: Hướng dẫn săn mây Đồi chè Cầu Đất"><img src="assets/vh-WazWfq5Zdw8.jpg" alt=""><span class="play" aria-hidden="true"></span><span class="vl">Video đăng 1 năm trước · bấm để xem</span></a>
+  <div class="col">
+    <div class="chips"><span class="chip reveal r1"><i></i>Ngày 2 · 04:45 – 07:30</span><span class="opt reveal r1">tuỳ chọn</span></div>
+    <h2 class="t reveal r2">Săn mây đồi chè Cầu Đất</h2>
+    <p class="lede reveal r3">Biển mây trên đồi chè và hàng cột điện gió — điểm xa nhất chuyến đi, đẹp nhất lúc trời vừa hửng sáng.</p>
+    <div class="tips"><div class="tip reveal"><b>Đường đi</b><span>Đi về hướng đông qua Trại Mát, 28 km ~55 phút; trời tối có sương, đi chậm, bật đèn.</span></div><div class="tip reveal"><b>Mây</b><span>Mây tuỳ trời: xem dự báo tối hôm trước, đêm có mưa thì dễ có mây hơn.</span></div><div class="tip reveal"><b>Mặc</b><span>Lạnh nhất chuyến đi: áo phao, găng tay, khăn quàng.</span></div></div>
+    <div class="frow reveal"><span class="fact">28 km · ~55 phút</span><span class="fact">Ngủ nướng? 8h đi thẳng Linh Phước</span><a class="maplink" href="https://www.google.com/maps/search/?api=1&query=%C4%90%E1%BB%93i%20ch%C3%A8%20C%E1%BA%A7u%20%C4%90%E1%BA%A5t%2C%20%C4%90%C3%A0%20L%E1%BA%A1t" target="_blank" rel="noopener">Mở bản đồ ↗</a></div>
+  </div>
+</div></section>
+<section class="slide place pr d2" data-sec="2" aria-label="Chùa Linh Phước">
+<div class="card">
+  <figure class="ph pph wipe"><img src="assets/linhphuoc.jpg" alt="Chùa Linh Phước"><span class="tag">Ảnh 02/2022</span></figure><a class="vid pvid pop" href="https://www.youtube.com/watch?v=jcn1qIRLOQc" target="_blank" rel="noopener" data-yt="jcn1qIRLOQc" aria-label="Xem video: Chùa Linh Phước Đà Lạt - Ngôi Chùa Giữ Nhiều Kỷ Lục Nhất Việt Nam | Vi vu cùng Yuhi"><img src="assets/v-jcn1qIRLOQc.jpg" alt=""><span class="play" aria-hidden="true"></span><span class="vl">Video · 5:55</span></a>
+  <div class="col">
+    <div class="chips"><span class="chip reveal r1"><i></i>Ngày 2 · 08:30 – 09:45</span></div>
+    <h2 class="t reveal r2">Chùa Linh Phước</h2>
+    <p class="lede reveal r3">Ngôi chùa khảm mảnh sành sứ rực rỡ ở Trại Mát — nằm ngay trên đường từ Cầu Đất về trung tâm.</p>
+    <div class="tips"><div class="tip reveal"><b>Chụp</b><span>Con rồng khảm mảnh chai ở sân và tháp chuông nhiều tầng.</span></div><div class="tip reveal"><b>Mẹo</b><span>Buổi sáng vắng, nắng dịu, ảnh lên màu đẹp.</span></div><div class="tip reveal"><b>Lưu ý</b><span>Mặc kín vai và gối khi vào chùa, giữ yên lặng.</span></div></div>
+    <div class="frow reveal"><span class="fact">Từ Cầu Đất +18 km</span><span class="fact">Về khách sạn 11 km</span><a class="maplink" href="https://www.google.com/maps/search/?api=1&query=Ch%C3%B9a%20Linh%20Ph%C6%B0%E1%BB%9Bc%2C%20Tr%E1%BA%A1i%20M%C3%A1t%2C%20%C4%90%C3%A0%20L%E1%BA%A1t" target="_blank" rel="noopener">Mở bản đồ ↗</a></div>
+  </div>
+</div></section>
+<section class="slide place pl d2" data-sec="2" aria-label="Máng trượt thác Datanla">
+<div class="card">
+  <a class="vid pph vhero wipe" href="https://www.youtube.com/watch?v=vGdn0KtSPu0" target="_blank" rel="noopener" data-yt="vGdn0KtSPu0" aria-label="Xem video: Thử cảm giác mạnh XE TRƯỢT DATANLA ĐÀ LẠT dài nhất Đông Nam Á cùng Gia Đình! | Insta360 Ace Pro 4K"><img src="assets/vh-vGdn0KtSPu0.jpg" alt=""><span class="play" aria-hidden="true"></span><span class="vl">Video đăng 4 tháng trước · bấm để xem</span></a>
+  <div class="col">
+    <div class="chips"><span class="chip reveal r1"><i></i>Ngày 2 · 14:15 – 15:15</span><span class="opt reveal r1">tuỳ chọn</span></div>
+    <h2 class="t reveal r2">Máng trượt thác Datanla</h2>
+    <p class="lede reveal r3">Ngủ trưa xong, ngồi máng trượt luồn qua rừng thông xuống chân thác — vui mà không tốn sức, tự điều khiển tốc độ.</p>
+    <div class="tips"><div class="tip reveal"><b>Vé</b><span>Mua vé máng trượt khứ hồi để khỏi phải leo dốc lên lại.</span></div><div class="tip reveal"><b>Giờ</b><span>Mở khoảng 7:30 – 17:00; Thứ Bảy đông, có thể phải xếp hàng.</span></div><div class="tip reveal"><b>Tiếp theo</b><span>Quay lên đèo 2,6 km rẽ vào Thiền viện Trúc Lâm.</span></div></div>
+    <div class="frow reveal"><span class="fact">7 km · ~20 phút về phía nam</span><a class="maplink" href="https://www.google.com/maps/search/?api=1&query=Th%C3%A1c%20Datanla%2C%20%C4%90%C3%A0%20L%E1%BA%A1t" target="_blank" rel="noopener">Mở bản đồ ↗</a></div>
+  </div>
+</div></section>
+<section class="slide place pr d2" data-sec="2" aria-label="Thiền viện Trúc Lâm &amp; hồ Tuyền Lâm">
+<div class="card">
+  <figure class="ph pph wipe"><img src="assets/truclam.jpg" alt="Thiền viện Trúc Lâm &amp; hồ Tuyền Lâm"><span class="tag">Ảnh 02/2022</span></figure><a class="vid pvid pop" href="https://www.youtube.com/watch?v=wie9jCofag0" target="_blank" rel="noopener" data-yt="wie9jCofag0" aria-label="Xem video: Thiền Viện Trúc Lâm Đà Lạt – Chốn Bình Yên Giữa Núi Rừng | Du Lịch Thiên Nhiên Cùng Người Quảng Nam"><img src="assets/v-wie9jCofag0.jpg" alt=""><span class="play" aria-hidden="true"></span><span class="vl">Video · 8:47</span></a>
+  <div class="col">
+    <div class="chips"><span class="chip reveal r1"><i></i>Ngày 2 · 15:30 – 17:30</span></div>
+    <h2 class="t reveal r2">Thiền viện Trúc Lâm &amp; hồ Tuyền Lâm</h2>
+    <p class="lede reveal r3">Thiền viện yên tĩnh giữa rừng thông, phía dưới là hồ Tuyền Lâm xanh — khoảng chậm nhất của chuyến đi.</p>
+    <div class="tips"><div class="tip reveal"><b>Đường đi</b><span>Từ Datanla 2,6 km. Muốn ngắm rừng thông từ trên cao: cáp treo khứ hồi từ đồi Robin (~12 phút).</span></div><div class="tip reveal"><b>Chụp</b><span>Chánh điện giữa vườn hoa, rồi xuống bến hồ ngồi đợi hoàng hôn.</span></div><div class="tip reveal"><b>Lưu ý</b><span>Giữ yên lặng, mặc kín đáo; mặt trời lặn khoảng 17:15 – 17:30.</span></div></div>
+    <div class="frow reveal"><span class="fact">Từ Datanla +2,6 km</span><span class="fact">Về khách sạn 6,6 km</span><a class="maplink" href="https://www.google.com/maps/search/?api=1&query=Thi%E1%BB%81n%20vi%E1%BB%87n%20Tr%C3%BAc%20L%C3%A2m%20%C4%90%C3%A0%20L%E1%BA%A1t" target="_blank" rel="noopener">Mở bản đồ ↗</a></div>
+  </div>
+</div></section>
+<section class="slide agenda d3" data-sec="3" aria-label="Ngày 3 — Quà &amp; về">
+<div class="card">
+  <div class="apanel reveal r1">
+    <p class="an">Ngày 3</p>
+    <p class="ad">Chủ Nhật · 13.12</p>
+    <h2 class="at">Quà &amp; về</h2>
+    <p class="am">Buổi sáng nhẹ nhàng: nhà thờ Con Gà, mua quà ở chợ sát khách sạn, rồi thong thả trả phòng.</p>
+    <figure class="ph aph"><img src="assets/d3panel.jpg" alt="Quà &amp; về"><span class="tag">Ảnh 02/2025</span></figure>
+  </div>
+  <ol class="sched n7"><li class="reveal"><b class="tm">07:30</b><div><p class="rt">Ăn sáng gần khách sạn</p><p class="rn">Không cần dậy sớm</p></div></li><li class="reveal"><b class="tm">08:30</b><div><p class="rt">Nhà thờ Con Gà</p><p class="rn">2,2 km · đường một chiều nên hơi vòng</p></div></li><li class="reveal"><b class="tm">09:30</b><div><p class="rt">Chợ Đà Lạt mua quà</p><p class="rn">+1,1 km · sát khách sạn</p></div></li><li class="reveal"><b class="tm">11:00</b><div><p class="rt">Cà phê, ăn trưa</p><p class="rn">Đi bộ quanh khách sạn</p></div></li><li class="reveal"><b class="tm">11:45</b><div><p class="rt">Trả xe máy</p><p class="rn">Theo giờ đã hẹn với chỗ thuê</p></div></li><li class="reveal"><b class="tm">12:00</b><div><p class="rt">Trả phòng, gửi đồ</p><p class="rn">Ngồi cà phê đợi xe</p></div></li><li class="reveal"><b class="tm">15:00</b><div><p class="rt">Xe Thành Bưởi về</p><p class="rn">Gọi nhà xe xác nhận giờ xe trung chuyển đón</p></div></li></ol>
+</div></section>
+<section class="slide place pl d3" data-sec="3" aria-label="Nhà thờ Con Gà">
+<div class="card">
+  <a class="vid pph vhero wipe" href="https://www.youtube.com/watch?v=0zHHeguU07E" target="_blank" rel="noopener" data-yt="0zHHeguU07E" aria-label="Xem video: Du lịch Đà Lạt: Nhà thờ Con Gà và kiến trúc cổ điển | Kim Liên Pi-Vi"><img src="assets/vh-0zHHeguU07E.jpg" alt=""><span class="play" aria-hidden="true"></span><span class="vl">Video đăng 1 năm trước · bấm để xem</span></a>
+  <div class="col">
+    <div class="chips"><span class="chip reveal r1"><i></i>Ngày 3 · 08:30 – 09:15</span></div>
+    <h2 class="t reveal r2">Nhà thờ Con Gà</h2>
+    <p class="lede reveal r3">Nhà thờ Chánh tòa gạch hồng, đỉnh tháp có con gà trống — biểu tượng giữa trung tâm Đà Lạt.</p>
+    <div class="tips"><div class="tip reveal"><b>Chụp</b><span>Đứng bên kia đường Trần Phú để lấy trọn tháp chuông.</span></div><div class="tip reveal"><b>Tháng 12</b><span>Gần Giáng sinh thường có hang đá, đèn trang trí.</span></div><div class="tip reveal"><b>Chủ Nhật</b><span>Có thánh lễ buổi sáng — ngắm từ ngoài, giữ trật tự.</span></div></div>
+    <div class="frow reveal"><span class="fact">2,2 km từ khách sạn · 6 phút</span><a class="maplink" href="https://www.google.com/maps/search/?api=1&query=Nh%C3%A0%20th%E1%BB%9D%20Ch%C3%A1nh%20t%C3%B2a%20%C4%90%C3%A0%20L%E1%BA%A1t" target="_blank" rel="noopener">Mở bản đồ ↗</a></div>
+  </div>
+</div></section>
+<section class="slide place pr d3" data-sec="3" aria-label="Chợ Đà Lạt mua quà">
+<div class="card">
+  <figure class="ph pph wipe"><img src="assets/cho.jpg" alt="Chợ Đà Lạt mua quà"><span class="tag">Ảnh 09/2026</span></figure><a class="vid pvid pop" href="https://www.youtube.com/watch?v=eGPI8mKquzE" target="_blank" rel="noopener" data-yt="eGPI8mKquzE" aria-label="Xem video: Chợ Đà Lạt | Thử Thách 100K"><img src="assets/v-eGPI8mKquzE.jpg" alt=""><span class="play" aria-hidden="true"></span><span class="vl">Video · 15:02</span></a>
+  <div class="col">
+    <div class="chips"><span class="chip reveal r1"><i></i>Ngày 3 · 09:30 – 11:00</span></div>
+    <h2 class="t reveal r2">Chợ Đà Lạt mua quà</h2>
+    <p class="lede reveal r3">Điểm cuối chuyến đi, sát khách sạn — mua quà xong đi bộ về là vừa giờ trả phòng.</p>
+    <div class="tips"><div class="tip reveal"><b>Mua gì</b><span>Atiso, trà atiso, mứt dâu, hồng treo gió, bánh tráng phô mai.</span></div><div class="tip reveal"><b>Mẹo</b><span>Xem vài sạp trước khi mua; hồng treo gió nên chọn loại hút chân không.</span></div><div class="tip reveal"><b>Lưu ý</b><span>Đồ khô nhẹ thì mua; trái cây tươi dễ dập khi đi xe đêm.</span></div></div>
+    <div class="frow reveal"><span class="fact">Từ Con Gà +1,1 km</span><span class="fact">Về khách sạn ~300 m</span><a class="maplink" href="https://www.google.com/maps/search/?api=1&query=Ch%E1%BB%A3%20%C4%90%C3%A0%20L%E1%BA%A1t" target="_blank" rel="noopener">Mở bản đồ ↗</a></div>
+  </div>
+</div></section>
+<section class="slide food tp" data-sec="4" aria-label="Ăn gì">
+<div class="card">
+  <span class="chip reveal r1"><i></i>Ăn gì</span>
+  <h2 class="t reveal r2">Ăn gì cho ấm bụng</h2>
+  <div class="fgrid"><div class="fcard reveal"><h3>Bánh mì xíu mại</h3><p>Phố Hoàng Diệu, ~500 m từ khách sạn. Buổi sáng, khoảng 6 – 10h.</p></div><div class="fcard reveal"><h3>Bánh căn</h3><p>Đường Nhà Chung, cạnh Nhà thờ Con Gà. Chiều tối, khoảng 14 – 21h.</p></div><div class="fcard reveal"><h3>Bánh tráng nướng</h3><p>Chợ đêm và quán vỉa hè — giòn rụm, ăn lúc còn nóng.</p></div><div class="fcard reveal"><h3>Lẩu gà lá é</h3><p>Tao Ngộ có nhiều chi nhánh. Món tối hợp nhất với trời lạnh.</p></div><div class="fcard reveal"><h3>Sữa đậu nành nóng</h3><p>Quanh khu chợ buổi tối, ăn kèm bánh bò, bánh pía.</p></div><div class="fcard reveal"><h3>Atiso &amp; mứt</h3><p>Mua ở chợ Đà Lạt làm quà: trà atiso, mứt dâu, hồng treo gió.</p></div></div>
+  <p class="note reveal">Giờ mở cửa có thể thay đổi — xem Google Maps trước khi đi.</p>
+</div></section>
+<section class="slide tips tp" data-sec="4" aria-label="Mẹo">
+<div class="card">
+  <span class="chip reveal r1"><i></i>Chuẩn bị</span>
+  <h2 class="t reveal r2">Chuẩn bị cho nhẹ người</h2>
+  <div class="tgrid"><div class="tcard reveal"><h3>Thời tiết</h3><p>Tháng 12 là mùa khô, ít mưa. Sáng sớm và tối khoảng 12–15°C, trưa ấm ~20–22°C.</p></div><div class="tcard reveal"><h3>Mang theo</h3><p>Áo khoác hoặc áo phao mỏng, khăn, giày êm, kem chống nắng, son dưỡng.</p></div><div class="tcard reveal"><h3>Xe máy</h3><p>Đổ xăng từ tối hôm trước, gửi xe thường 5–10 nghìn; trung tâm nhiều đường một chiều, mở Google Maps.</p></div><div class="tcard reveal"><h3>Khách sạn</h3><p>Đã trả phí nhận phòng sớm: 5h tới là vào phòng. Mỗi trưa về ngủ 12h – 14h, trả phòng trưa Chủ Nhật.</p></div><div class="tcard reveal"><h3>Cuối tuần</h3><p>Thứ Bảy, Chủ Nhật đông khách — điểm nổi tiếng nên tới đầu giờ.</p></div><div class="tcard reveal"><h3>Festival Hoa</h3><p>Khai mạc 20/12, trưng bày 18/12 – 3/1. Bạn đi trước nên vắng, chỗ nào cũng dễ chụp.</p></div></div>
+</div></section>
+<section class="slide closing tp" data-sec="4" aria-label="Kết">
+<div class="card">
+  <div class="copy">
+    <span class="chip reveal r1"><i></i>Hẹn gặp Đà Lạt</span>
+    <h1 class="reveal r2">Đi chậm thôi,<br><span>chụp thật nhiều.</span></h1>
+    <p class="lede big reveal r3">Thấy mệt thì bỏ bớt điểm tuỳ chọn — mục tiêu của chuyến này là ngủ đủ, ăn ngon và về nhà nhẹ người.</p>
+    <p class="note reveal r4">Bấm vào khung video để xem, “Mở bản đồ” để dẫn đường.</p>
+  </div>
+  <figure class="ph cover-ph wipe"><img src="assets/closing.jpg" alt="Nhà thờ Domaine de Marie"><span class="tag">Ảnh 02/2022</span></figure>
+</div></section>
+<section class="slide credits tp" data-sec="4" aria-label="Nguồn">
+<div class="card">
+  <span class="chip reveal r1"><i></i>Nguồn</span>
+  <h2 class="t reveal r2">Ảnh & video trong bộ slide</h2>
+  <div class="cgrid">
+    <div class="reveal"><h3>Ảnh · Wikimedia Commons (chụp 2022 – 2026)</h3><ul><li><a href="https://commons.wikimedia.org/wiki/File:Hoa_dalat_travel_khao_sat_nha_tho_domaine_de_marie_6.jpg" target="_blank" rel="noopener">Hoa dalat travel khao sat nha tho domaine de marie 6</a> — Diachiamthuc23 · CC BY-SA 4.0 · 2026-06</li><li><a href="https://commons.wikimedia.org/wiki/File:Tithonia_diversifolia_in_sunset.jpg" target="_blank" rel="noopener">Tithonia diversifolia in sunset</a> — Alemfjr · CC0 · 2022-09</li><li><a href="https://commons.wikimedia.org/wiki/File:Xuan_Huong_Lake_(panorama).jpg" target="_blank" rel="noopener">Xuan Huong Lake (panorama)</a> — Trần Huy Phương · CC BY-SA 3.0 · 2026-08</li><li><a href="https://commons.wikimedia.org/wiki/File:Ga_%C4%90%C3%A0_L%E1%BA%A1t_2022.jpg" target="_blank" rel="noopener">Ga Đà Lạt 2022</a> — Huynhdat1909 · CC BY-SA 4.0 · 2023-05</li><li><a href="https://commons.wikimedia.org/wiki/File:Banh_trang_nuong_dalat.jpg" target="_blank" rel="noopener">Banh trang nuong dalat</a> — Blueconcorde · CC0 · 2026-10</li><li><a href="https://commons.wikimedia.org/wiki/File:Thi%E1%BB%81n_vi%E1%BB%87n_Tr%C3%BAc_L%C3%A2m_(ch%C3%A1nh_%C4%91i%E1%BB%87n_m%E1%BA%B7t_ngo%C3%A0i)_(2).jpg" target="_blank" rel="noopener">Thiền viện Trúc Lâm (chánh điện mặt ngoài) (2)</a> — Phương Huy · CC BY-SA 4.0 · 2022-02</li><li><a href="https://commons.wikimedia.org/wiki/File:Ch%C3%B9a_Linh_Ph%C6%B0%E1%BB%9Bc_(B%E1%BA%A3o_th%C3%A1p)_(13).jpg" target="_blank" rel="noopener">Chùa Linh Phước (Bảo tháp) (13)</a> — Phương Huy · CC BY-SA 4.0 · 2022-02</li><li><a href="https://commons.wikimedia.org/wiki/File:Thi%E1%BB%81n_vi%E1%BB%87n_Tr%C3%BAc_L%C3%A2m_(ch%C3%A1nh_%C4%91i%E1%BB%87n_m%E1%BA%B7t_ngo%C3%A0i)_(5).jpg" target="_blank" rel="noopener">Thiền viện Trúc Lâm (chánh điện mặt ngoài) (5)</a> — Phương Huy · CC BY-SA 4.0 · 2022-02</li><li><a href="https://commons.wikimedia.org/wiki/File:Nh%C3%A0_th%E1%BB%9D_Ch%C3%ADnh_t%C3%B2a_-_%C4%90%C3%A0_L%E1%BA%A1t_-_L%C3%A2m_%C4%90%E1%BB%93ng_-_VN.jpg" target="_blank" rel="noopener">Nhà thờ Chính tòa - Đà Lạt - Lâm Đồng - VN</a> — Ndoduc · CC BY-SA 4.0 · 2025-02</li><li><a href="https://commons.wikimedia.org/wiki/File:Hoa_dalat_travel_khao_sat_nha_tho_domaine_de_marie_46.jpg" target="_blank" rel="noopener">Hoa dalat travel khao sat nha tho domaine de marie 4</a> — Diachiamthuc23 · CC BY-SA 4.0 · 2026-06</li><li><a href="https://commons.wikimedia.org/wiki/File:B%C3%A1nh_tr%C3%A1ng_ph%C3%B4_mai.jpg" target="_blank" rel="noopener">Bánh tráng phô mai</a> — Blueconcorde · CC0 · 2026-09</li><li><a href="https://commons.wikimedia.org/wiki/File:Ch%C3%B9a_Linh_Ph%C6%B0%E1%BB%9Bc_(B%E1%BA%A3o_th%C3%A1p)_(12).jpg" target="_blank" rel="noopener">Chùa Linh Phước (Bảo tháp) (12)</a> — Phương Huy · CC BY-SA 4.0 · 2022-02</li></ul></div>
+    <div class="reveal"><h3>Video · YouTube</h3><ul><li><a href="https://www.youtube.com/watch?v=wwAPOuyI3tg" target="_blank" rel="noopener">Đà Lạt 2026 – Thành Phố Sương Mù Đẹp Nhất Việt Nam | Fly</a> — Neo Scenic Films · 6 tháng trước</li><li><a href="https://www.youtube.com/watch?v=3FE0B1vQUzQ" target="_blank" rel="noopener">Bình minh đang lên trên hồ Xuân Hương Dalat</a> — ĐÀ LẠT BÌNH YÊN · 1 tháng trước</li><li><a href="https://www.youtube.com/watch?v=IY0lUxxfKmI" target="_blank" rel="noopener">NHÀ THỜ DOMAINE DE MARIE – NÉT HỒNG GIỮA TRÁI TIM ĐÀ LẠT</a> — Nhật Ký Vi Vu · 4 tháng trước</li><li><a href="https://www.youtube.com/watch?v=mX_fcYRLjQI" target="_blank" rel="noopener">Đi một vòng Vườn Hoa Thành Phố Đà Lạt - cảnh nào cũng mê</a> — Sen Trắng · 7 tháng trước</li><li><a href="https://www.youtube.com/watch?v=e1Xyz8fom8U" target="_blank" rel="noopener">nhà ga xe lửa Đà Lạt và tuyến đường sắt đi Trại Mát</a> — Nguyen Thanh Phong · 2 năm trước</li><li><a href="https://www.youtube.com/watch?v=jR4TinOA75o" target="_blank" rel="noopener">Toàn cảnh Hoa Dã Quỳ ở Quảng trường Lâm Viên Đà Lạt</a> — Nam Nguyễn · 4 tháng trước</li><li><a href="https://www.youtube.com/watch?v=t31Qierwf7c" target="_blank" rel="noopener">Càn Quét Chợ Đêm Đà Lạt Lúc 12H Đêm, Món Ngon Nhất Định </a> — Vi vu cùng Yuhi · 3 tuần trước</li><li><a href="https://www.youtube.com/watch?v=WazWfq5Zdw8" target="_blank" rel="noopener">Hướng dẫn săn mây Đồi chè Cầu Đất</a> — Huy hay đi Bụi · 1 năm trước</li><li><a href="https://www.youtube.com/watch?v=jcn1qIRLOQc" target="_blank" rel="noopener">Chùa Linh Phước Đà Lạt - Ngôi Chùa Giữ Nhiều Kỷ Lục Nhất</a> — Vi vu cùng Yuhi · 2 tháng trước</li><li><a href="https://www.youtube.com/watch?v=vGdn0KtSPu0" target="_blank" rel="noopener">Thử cảm giác mạnh XE TRƯỢT DATANLA ĐÀ LẠT dài nhất Đông </a> — Pham Andy · 4 tháng trước</li><li><a href="https://www.youtube.com/watch?v=wie9jCofag0" target="_blank" rel="noopener">Thiền Viện Trúc Lâm Đà Lạt – Chốn Bình Yên Giữa Núi Rừng</a> — Thế Giới Quanh Ta Hoàng Dương · 1 năm trước</li><li><a href="https://www.youtube.com/watch?v=0zHHeguU07E" target="_blank" rel="noopener">Du lịch Đà Lạt: Nhà thờ Con Gà và kiến trúc cổ điển | Ki</a> — Kim Liên Pi-Vi · 1 năm trước</li><li><a href="https://www.youtube.com/watch?v=eGPI8mKquzE" target="_blank" rel="noopener">Chợ Đà Lạt | Thử Thách 100K</a> — Quan không gờ · 10 tháng trước</li></ul></div>
+  </div>
+  <p class="note reveal">Bản đồ: dữ liệu © OpenStreetMap. Khoảng cách tính theo đường bằng OSRM.</p>
+</div></section>
+    <nav class="pills" aria-label="Mục"><button class="pill s0" data-go="0" aria-label="Tổng quan"><span>Tổng quan</span></button><button class="pill s1" data-go="1" aria-label="Ngày 1"><span>Ngày 1</span></button><button class="pill s2" data-go="2" aria-label="Ngày 2"><span>Ngày 2</span></button><button class="pill s3" data-go="3" aria-label="Ngày 3"><span>Ngày 3</span></button><button class="pill s4" data-go="4" aria-label="Ăn &amp; mẹo"><span>Ăn &amp; mẹo</span></button></nav>
+    <div class="foot"><span>Đà Lạt, chậm lại · 11–13.12.2026</span><span id="pageNo"></span></div>
+  </main>
+</div>
+<div class="deck-controls" id="controls">
+  <button id="prevBtn" aria-label="Slide trước">‹</button><span id="counter"></span><button id="nextBtn" aria-label="Slide sau">›</button><a id="swap" href="mobile.html">Bản điện thoại</a>
+</div>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Video">
+  <div class="lb-in"><div class="lb-frame"><iframe id="lbFrame" title="Video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+  <div class="lb-bar"><a id="lbYt" href="#" target="_blank" rel="noopener">Mở trên YouTube ↗</a><button id="lbClose">Đóng</button></div></div>
+</div>
+<div class="edit-hotzone" id="editHot"></div>
+<button class="edit-toggle" id="editToggle" title="Sửa chữ (E)">Sửa</button>
+<script>
+window.STAGE={w:1920,h:1080,key:''};
+/* ===========================================
+   SLIDE PRESENTATION CONTROLLER
+   Fixed 1920x1080 stage, keyboard / wheel / swipe / buttons,
+   section pills, inline video, inline editing.
+   =========================================== */
+{
+  const stage = document.getElementById('deckStage');
+  const slides = [...document.querySelectorAll('.slide')];
+  const pills = [...document.querySelectorAll('.pill')];
+  const counter = document.getElementById('counter');
+  const pageNo = document.getElementById('pageNo');
+  const controls = document.getElementById('controls');
+  const lb = document.getElementById('lb');
+  const lbFrame = document.getElementById('lbFrame');
+  const lbYt = document.getElementById('lbYt');
+  let cur = 0, wheelLock = false, idleTimer = null, editing = false;
+  const SW = (window.STAGE || {}).w || 1920, SH = (window.STAGE || {}).h || 1080;
+
+  /* --- STAGE SCALING: scale the whole fixed canvas, never reflow --- */
+  const fit = () => {
+    const f = Math.min(innerWidth / SW, innerHeight / SH);
+    stage.style.transform = `translate(${(innerWidth - SW * f) / 2}px,${(innerHeight - SH * f) / 2}px) scale(${f})`;
+  };
+  fit();
+  addEventListener('resize', fit);
+
+  /* --- SHOW SLIDE --- */
+  const pad = n => String(n).padStart(2, '0');
+  const show = (i) => {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((s, k) => { if (k !== i) s.classList.remove('active', 'visible'); });
+    const s = slides[i];
+    s.classList.add('active');
+    void s.offsetWidth;
+    s.classList.add('visible');
+    cur = i;
+    const sec = +s.dataset.sec;
+    pills.forEach((p, k) => p.classList.toggle('on', k === sec));
+    counter.textContent = `${i + 1} / ${slides.length}`;
+    pageNo.textContent = `${pad(i + 1)} / ${pad(slides.length)}`;
+    try { history.replaceState(null, '', '#s' + (i + 1)); } catch (e) {}
+  };
+  const next = () => show(cur + 1);
+  const prev = () => show(cur - 1);
+
+  /* --- KEYBOARD --- */
+  addEventListener('keydown', (e) => {
+    if (lb.classList.contains('open')) { if (e.key === 'Escape') closeVideo(); return; }
+    if (e.target.isContentEditable) return;
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); next(); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); prev(); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1);
+    else if ((e.key === 'e' || e.key === 'E') && !e.ctrlKey && !e.metaKey) toggleEdit();
+    else if ((e.ctrlKey || e.metaKey) && e.key === 's' && editing) { e.preventDefault(); saveFile(); }
+  });
+
+  /* --- WHEEL (debounced) --- */
+  addEventListener('wheel', (e) => {
+    if (lb.classList.contains('open') || editing) return;
+    if (Math.abs(e.deltaY) < 30 || wheelLock) return;
+    wheelLock = true; setTimeout(() => wheelLock = false, 700);
+    e.deltaY > 0 ? next() : prev();
+  }, { passive: true });
+
+  /* --- TOUCH SWIPE --- */
+  let tx = 0, ty = 0;
+  addEventListener('touchstart', (e) => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+  addEventListener('touchend', (e) => {
+    if (lb.classList.contains('open') || editing) return;
+    const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) dx < 0 ? next() : prev();
+    else if (Math.abs(dy) > 70) dy < 0 ? next() : prev();
+  }, { passive: true });
+
+  /* --- BUTTONS, PILLS, AUTO-HIDE CONTROLS --- */
+  document.getElementById('nextBtn').addEventListener('click', next);
+  document.getElementById('prevBtn').addEventListener('click', prev);
+  pills.forEach(p => p.addEventListener('click', () => {
+    const i = slides.findIndex(s => s.dataset.sec === p.dataset.go);
+    if (i >= 0) show(i);
+  }));
+  const wake = () => {
+    controls.classList.remove('idle');
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => controls.classList.add('idle'), 2600);
+  };
+  ['mousemove', 'touchstart', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
+  /* switch between the landscape and phone editions, keeping the slide */
+  const swap = document.getElementById('swap');
+  if (swap) swap.addEventListener('click', (e) => { e.preventDefault(); location.href = swap.getAttribute('href') + '#s' + (cur + 1); });
+  wake();
+
+  /* --- VIDEO: inline player when allowed, otherwise open YouTube --- */
+  const canEmbed = /^https?:$/.test(location.protocol) && window.self === window.top;
+  const closeVideo = () => { lb.classList.remove('open'); lbFrame.src = 'about:blank'; };
+  document.querySelectorAll('.vid').forEach(a => a.addEventListener('click', (e) => {
+    if (editing) { e.preventDefault(); return; }
+    if (!canEmbed) return; // plain link opens YouTube
+    e.preventDefault();
+    const id = a.dataset.yt;
+    lbFrame.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1`;
+    lbYt.href = a.href;
+    lb.classList.add('open');
+  }));
+  document.getElementById('lbClose').addEventListener('click', closeVideo);
+  lb.addEventListener('click', (e) => { if (e.target === lb) closeVideo(); });
+
+  /* --- INLINE EDITING: E key or top-left hotzone; autosaves in this browser --- */
+  const KEY = 'dalat-deck-edits-v1' + ((window.STAGE || {}).key || '');
+  const editables = [...document.querySelectorAll('.slide h1, .slide h2, .slide h3, .slide p, .slide .tip span, .slide .tip b, .slide li span, .slide li b')];
+  let store = {};
+  try { store = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { store = {}; }
+  editables.forEach((el, i) => { if (typeof store[i] === 'string') el.innerHTML = store[i]; });
+  const toggleBtn = document.getElementById('editToggle');
+  const hot = document.getElementById('editHot');
+  let hideT = null, saveT = null;
+  const persist = () => {
+    clearTimeout(saveT);
+    saveT = setTimeout(() => {
+      editables.forEach((el, i) => store[i] = el.innerHTML);
+      try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {}
+    }, 400);
+  };
+  function toggleEdit() {
+    editing = !editing;
+    document.body.classList.toggle('editing', editing);
+    toggleBtn.classList.toggle('active', editing);
+    toggleBtn.textContent = editing ? 'Xong' : 'Sửa';
+    editables.forEach(el => {
+      if (editing) { el.setAttribute('contenteditable', 'true'); el.addEventListener('input', persist); }
+      else { el.removeAttribute('contenteditable'); el.removeEventListener('input', persist); }
+    });
+    if (!editing) toggleBtn.classList.remove('show');
+  }
+  function saveFile() {
+    try {
+      const clone = document.documentElement.cloneNode(true);
+      clone.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
+      clone.querySelector('body').classList.remove('editing');
+      const blob = new Blob(['<!DOCTYPE html>\n' + clone.outerHTML], { type: 'text/html' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'da-lat-cham-lai.html';
+      document.body.appendChild(a); a.click(); a.remove();
+    } catch (e) {}
+  }
+  toggleBtn.addEventListener('click', toggleEdit);
+  hot.addEventListener('click', toggleEdit);
+  hot.addEventListener('mouseenter', () => { clearTimeout(hideT); toggleBtn.classList.add('show'); });
+  hot.addEventListener('mouseleave', () => { hideT = setTimeout(() => { if (!editing) toggleBtn.classList.remove('show'); }, 400); });
+  toggleBtn.addEventListener('mouseenter', () => clearTimeout(hideT));
+  toggleBtn.addEventListener('mouseleave', () => { hideT = setTimeout(() => { if (!editing) toggleBtn.classList.remove('show'); }, 400); });
+
+  /* --- START: honour #sN in the address --- */
+  const m = /^#s(\d+)$/.exec(location.hash);
+  show(m ? +m[1] - 1 : 0);
+  window.presentation = { goToSlide: show };
+}
+
+</script>
+</body>
+</html>
