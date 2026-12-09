@@ -378,6 +378,48 @@ body.editing [contenteditable="true"]{outline:2px dashed rgba(43,108,176,.5);out
 .deck-controls #counter{white-space:nowrap;min-width:52px;text-align:center}
 
 /* ===========================================
+   AGENDA ROWS are links to their stop
+   =========================================== */
+.sched li[data-goto]{cursor:pointer;border-radius:14px;transition:background .2s}
+.sched li[data-goto]:hover{background:var(--tint)}
+.sched li[data-goto]:focus-visible{outline:3px solid #2b6cb0;outline-offset:2px}
+.rt .go{display:inline-block;margin-left:10px;color:var(--deep);opacity:.55;font-weight:800}
+.sched.n9 li{padding:9px 0}
+.sched.n9 .tm{font-size:34px}.sched.n9 .rt{font-size:25px}.sched.n9 .rn{font-size:18px;margin-top:4px}
+
+/* ===========================================
+   TRAVEL CARDS — a bus ticket and a room key tag, drawn in CSS
+   =========================================== */
+.tvis,.kvis{background:var(--tint);display:grid;place-items:center}
+.tk{width:600px;display:grid;grid-template-columns:minmax(0,1fr) 150px;background:#fff;border-radius:30px;box-shadow:0 24px 50px rgba(40,60,80,.16);transform:rotate(-4deg);overflow:hidden}
+.tk-main{padding:38px 36px}
+.tk-l{font:700 19px/1.2 var(--font);color:var(--deep)}
+.tk-route{display:flex;align-items:center;gap:16px;margin-top:22px;font:800 46px/1 var(--font);letter-spacing:-.02em;color:var(--ink)}
+.tk-route i{flex:1;min-width:40px;height:0;border-top:4px dotted var(--deep);position:relative}
+.tk-route i::after{content:"";position:absolute;right:-4px;top:-9px;border-left:12px solid var(--deep);border-top:7px solid transparent;border-bottom:7px solid transparent}
+.tk-row{display:flex;gap:34px;margin-top:30px}
+.tk-row span{font:600 18px/1.2 var(--font);color:var(--ink-2)}
+.tk-row b{display:block;font:800 30px/1.15 var(--font);color:var(--ink);margin-top:6px}
+.tk-note{margin-top:22px;display:inline-block;padding:10px 16px;border-radius:999px;background:var(--tint);font:700 18px/1 var(--font);color:var(--ink)}
+.tk-stub{background:var(--acc);border-left:4px dashed rgba(255,255,255,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px}
+.tk-stub b{font:800 34px/1 var(--font);color:var(--ink);writing-mode:vertical-rl;transform:rotate(180deg)}
+.tk-stub span{font:600 15px/1.2 var(--font);color:var(--ink);writing-mode:vertical-rl;transform:rotate(180deg)}
+.kt{position:relative;width:340px;padding:120px 40px 46px;background:#fff;border-radius:44px 44px 120px 120px;box-shadow:0 24px 50px rgba(40,60,80,.16);transform:rotate(5deg);text-align:center}
+.kt-hole{position:absolute;left:50%;top:40px;width:46px;height:46px;margin-left:-23px;border-radius:50%;background:var(--tint);box-shadow:inset 0 3px 6px rgba(0,0,0,.08)}
+.kt-l{font:800 54px/1 var(--font);letter-spacing:-.02em;color:var(--ink)}
+.kt-a{font:600 19px/1.3 var(--font);color:var(--ink-2);margin-top:12px}
+.kt-t{margin-top:34px;font:600 19px/1.2 var(--font);color:var(--deep)}
+.kt-t b{display:block;font:800 64px/1 var(--font);color:var(--ink);margin-top:8px}
+.kt-d{margin-top:14px;font:600 18px/1 var(--font);color:var(--ink-2)}
+/* credits: one line per source so the full list fits */
+.cgrid ul{gap:4px}
+.cgrid li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px}
+.cgrid{gap:40px}
+.cgrid{grid-template-columns:minmax(0,1fr) minmax(0,1.7fr)}
+.cgrid>div:last-child ul{display:block;columns:2;column-gap:28px}
+.cgrid>div:last-child li{margin-bottom:5px;break-inside:avoid}
+
+/* ===========================================
    PHONE EDITION — portrait 1080x1920 stage
    Same theme as the landscape deck; only geometry and type sizes change.
    =========================================== */
@@ -482,6 +524,17 @@ h2.t{font-size:84px;line-height:1.05}
 
 /* deck controls a bit bigger for thumbs */
 .deck-controls button{width:46px;height:46px}
+.sched.n9 li{padding:8px 0}
+.sched.n9 .tm{font-size:44px}.sched.n9 .rt{font-size:32px}.sched.n9 .rn{font-size:24px}
+.tk{width:780px;grid-template-columns:minmax(0,1fr) 170px;transform:rotate(-3deg)}
+.tk-l{font-size:24px}.tk-route{font-size:58px}.tk-row span{font-size:24px}.tk-row b{font-size:38px}.tk-note{font-size:24px}
+.tk-stub b{font-size:42px}.tk-stub span{font-size:20px}
+.kt{transform:rotate(5deg) scale(.9)}
+.cgrid li{font-size:20px}
+.cgrid ul{gap:3px}
+.cgrid{grid-template-columns:1fr}
+.cgrid>div:last-child ul{display:grid;columns:auto}
+.cgrid>div:last-child li{margin-bottom:0}
 
 </style>
 </head>
@@ -507,7 +560,7 @@ h2.t{font-size:84px;line-height:1.05}
 <div class="card">
   <span class="chip reveal r1"><i></i>Tổng quan</span>
   <h2 class="t reveal r2">Cả chuyến đi trong một trang</h2>
-  <div class="ogrid"><div class="ocol ov reveal"><p class="od">Thứ Năm · 10.12</p><h3>Lên đường</h3><ul><li><b>23:00</b><span>Xe Thành Bưởi</span></li><li><b></b><span>Ngủ trên xe ~6 tiếng</span></li><li><b></b><span>Mặc sẵn áo ấm</span></li></ul></div><div class="ocol d1 reveal"><p class="od">Thứ Sáu · 11.12</p><h3>Chậm lại</h3><ul><li><b>05:00</b><span>Nhận phòng, hồ Xuân Hương</span></li><li><b>08:00</b><span>Domaine → Vườn hoa</span></li><li><b>12:00</b><span>Ngủ trưa 2 tiếng</span></li><li><b>14:30</b><span>Ga → Lâm Viên</span></li><li><b>18:30</b><span>Chợ đêm</span></li></ul></div><div class="ocol d2 reveal"><p class="od">Thứ Bảy · 12.12</p><h3>Mây &amp; thiền</h3><ul><li><b>04:45</b><span>Cầu Đất (tuỳ chọn)</span></li><li><b>08:30</b><span>Chùa Linh Phước</span></li><li><b>12:00</b><span>Ngủ trưa 2 tiếng</span></li><li><b>14:15</b><span>Datanla → Trúc Lâm</span></li><li><b>17:00</b><span>Hồ Tuyền Lâm</span></li></ul></div><div class="ocol d3 reveal"><p class="od">Chủ Nhật · 13.12</p><h3>Quà &amp; về</h3><ul><li><b>08:30</b><span>Nhà thờ Con Gà</span></li><li><b>09:30</b><span>Chợ Đà Lạt</span></li><li><b>12:00</b><span>Trả phòng</span></li><li><b>15:00</b><span>Xe về</span></li></ul></div></div>
+  <div class="ogrid"><div class="ocol ov reveal"><p class="od">Thứ Năm · 10.12</p><h3>Lên đường</h3><ul><li><b>23:00</b><span>Xe Thành Bưởi</span></li><li><b></b><span>Ngủ trên xe ~6 tiếng</span></li><li><b>05:00</b><span>Tới Đà Lạt</span></li></ul></div><div class="ocol d1 reveal"><p class="od">Thứ Sáu · 11.12</p><h3>Chậm lại</h3><ul><li><b>05:00</b><span>Nhận phòng, hồ Xuân Hương</span></li><li><b>07:00</b><span>Xíu mại → Domaine → Vườn hoa</span></li><li><b>12:00</b><span>Ngủ trưa 2 tiếng</span></li><li><b>14:30</b><span>Ga → Lâm Viên</span></li><li><b>18:30</b><span>Chợ đêm</span></li></ul></div><div class="ocol d2 reveal"><p class="od">Thứ Bảy · 12.12</p><h3>Mây &amp; thiền</h3><ul><li><b>04:45</b><span>Cầu Đất → Linh Phước</span></li><li><b>10:00</b><span>Cà phê ngắm hồ</span></li><li><b>12:00</b><span>Ngủ trưa 2 tiếng</span></li><li><b>14:15</b><span>Datanla → Trúc Lâm</span></li><li><b>17:00</b><span>Tuyền Lâm → bánh căn</span></li></ul></div><div class="ocol d3 reveal"><p class="od">Chủ Nhật · 13.12</p><h3>Quà &amp; về</h3><ul><li><b>07:30</b><span>Bánh ướt lòng gà</span></li><li><b>08:30</b><span>Con Gà → chợ</span></li><li><b>11:00</b><span>Cà phê Tùng</span></li><li><b>12:00</b><span>Trả phòng</span></li><li><b>15:00</b><span>Xe về</span></li></ul></div></div>
 </div></section>
 <section class="slide mapslide ov" data-sec="0" aria-label="Bản đồ">
 <div class="card">
@@ -538,6 +591,17 @@ h2.t{font-size:84px;line-height:1.05}
   <div class="legend"><div class="lg d1 reveal"><h3><i></i>Ngày 1 · Chậm lại</h3><ol><li><span>Hồ Xuân Hương (đi bộ)</span><b>600 m</b></li><li><span>Domaine de Marie</span><b>~1 km</b></li><li><span>Vườn hoa</span><b>+3,7 km</b></li><li><span>Ga Đà Lạt (chiều)</span><b>3,5 km</b></li><li><span>Quảng trường Lâm Viên</span><b>+1,2 km</b></li><li><span>Chợ đêm</span><b>+1,3 km</b></li></ol></div><div class="lg d2 reveal"><h3><i></i>Ngày 2 · Mây &amp; thiền</h3><ol><li><span>Đồi chè Cầu Đất</span><b>28 km</b></li><li><span>Chùa Linh Phước</span><b>+18 km</b></li><li><span>Thác Datanla (chiều)</span><b>7 km</b></li><li><span>Thiền viện Trúc Lâm</span><b>+2,6 km</b></li></ol></div><div class="lg d3 reveal"><h3><i></i>Ngày 3 · Quà &amp; về</h3><ol><li><span>Nhà thờ Con Gà</span><b>2,2 km</b></li><li><span>Chợ Đà Lạt</span><b>+1,1 km</b></li></ol></div></div>
   <p class="mnote reveal">Khoảng cách theo đường xe chạy, tính từ khách sạn hoặc từ điểm trước (+). Nét chấm chỉ thứ tự đi, không phải đường thật.</p>
 </div></section>
+<section class="slide place pl ov" data-sec="0" data-key="lenxe" aria-label="Lên xe Thành Bưởi">
+<div class="card">
+  <div class="ph pph tvis wipe" aria-hidden="true"><div class="tk"><div class="tk-main"><p class="tk-l">Vé xe giường nằm · Thành Bưởi</p><p class="tk-route"><b>Sài Gòn</b><i></i><b>Đà Lạt</b></p><div class="tk-row"><span>Giờ chạy<b>23:00</b></span><span>Ngày<b>Thứ Năm 10.12</b></span></div><p class="tk-note">Tới ~05:00</p></div><div class="tk-stub"><b>23:00</b><span>Thứ Năm 10.12</span></div></div></div><a class="vid pvid pop" href="https://www.youtube.com/watch?v=eGq3xDVXAvw" target="_blank" rel="noopener" data-yt="eGq3xDVXAvw" aria-label="Xem video: xe giường nằm sài gòn - đà lạt phòng sạch sẽ rộng rãi uy tín chất lượng"><img src="assets/v-eGq3xDVXAvw.jpg" alt=""><span class="play" aria-hidden="true"></span><span class="vl">Video · 6:55</span></a>
+  <div class="col">
+    <div class="chips"><span class="chip reveal r1"><i></i>Thứ Năm 10.12 · 23:00</span></div>
+    <h2 class="t reveal r2">Lên xe Thành Bưởi</h2>
+    <p class="lede reveal r3">Một đêm ngủ trên xe giường nằm, sáng ra đã ở phố núi — chuyến đi bắt đầu từ đây.</p>
+    <div class="tips"><div class="tip reveal"><b>Mang theo</b><span>Áo khoác để sẵn trong balo nhỏ, gối cổ, nước, sạc dự phòng.</span></div><div class="tip reveal"><b>Xác nhận</b><span>Gọi nhà xe hỏi điểm đón và xe trung chuyển; báo trả khách ở 7 Phan Đình Phùng.</span></div><div class="tip reveal"><b>Ngủ ngon</b><span>Bịt mắt, nút tai; đèo Bảo Lộc hơi lắc — uống thuốc nếu dễ say xe.</span></div></div>
+    <div class="frow reveal"><span class="fact">~6 tiếng · tới khoảng 5h</span></div>
+  </div>
+</div></section>
 <section class="slide agenda d1" data-sec="1" aria-label="Ngày 1 — Chậm lại">
 <div class="card">
   <div class="apanel reveal r1">
@@ -547,9 +611,20 @@ h2.t{font-size:84px;line-height:1.05}
     <p class="am">Có phòng ngay từ 5h. Sáng đi phía tây và bắc hồ, trưa ngủ 2 tiếng, chiều đi phía đông hồ.</p>
     <figure class="ph aph"><img src="assets/d1panel.jpg" alt="Chậm lại"><span class="tag">Ảnh 09/2022</span></figure>
   </div>
-  <ol class="sched n8"><li class="reveal"><b class="tm">05:00</b><div><p class="rt">Nhận phòng, ra hồ đón bình minh</p><p class="rn">Tắm nước ấm · đi bộ ~600 m ra hồ Xuân Hương</p></div></li><li class="reveal"><b class="tm">07:00</b><div><p class="rt">Bánh mì xíu mại Hoàng Diệu</p><p class="rn">~500 m phía tây khách sạn</p></div></li><li class="reveal"><b class="tm">08:00</b><div><p class="rt">Nhà thờ Domaine de Marie</p><p class="rn">~1 km · sáng Thứ Sáu vắng, nắng đẹp</p></div></li><li class="reveal"><b class="tm">09:30</b><div><p class="rt">Vườn hoa thành phố <em>tuỳ chọn</em></p><p class="rn">+3,7 km · bờ bắc hồ</p></div></li><li class="reveal"><b class="tm">11:30</b><div><p class="rt">Ăn trưa, ngủ trưa 12h – 14h</p><p class="rn">+2,8 km về khách sạn</p></div></li><li class="reveal"><b class="tm">14:30</b><div><p class="rt">Ga Đà Lạt</p><p class="rn">3,5 km · tàu cổ đi Trại Mát nếu thích</p></div></li><li class="reveal"><b class="tm">16:45</b><div><p class="rt">Quảng trường Lâm Viên</p><p class="rn">+1,2 km · hoàng hôn bên hồ</p></div></li><li class="reveal"><b class="tm">18:30</b><div><p class="rt">Chợ đêm &amp; lẩu gà lá é</p><p class="rn">+1,3 km · cách khách sạn ~300 m</p></div></li></ol>
+  <ol class="sched n9"><li class="reveal" data-goto="nhanphong" role="link" tabindex="0" aria-label="Xem slide: Nhận phòng Lanani"><b class="tm">05:00</b><div><p class="rt">Nhận phòng Lanani<span class="go" aria-hidden="true">›</span></p><p class="rn">Tắm nước ấm, mặc áo ấm</p></div></li><li class="reveal" data-goto="xuanhuong" role="link" tabindex="0" aria-label="Xem slide: Bình minh hồ Xuân Hương"><b class="tm">05:40</b><div><p class="rt">Bình minh hồ Xuân Hương<span class="go" aria-hidden="true">›</span></p><p class="rn">Đi bộ ~600 m ra mép hồ</p></div></li><li class="reveal" data-goto="xiumai" role="link" tabindex="0" aria-label="Xem slide: Bánh mì xíu mại Hoàng Diệu"><b class="tm">07:00</b><div><p class="rt">Bánh mì xíu mại Hoàng Diệu<span class="go" aria-hidden="true">›</span></p><p class="rn">~500 m phía tây khách sạn</p></div></li><li class="reveal" data-goto="domaine" role="link" tabindex="0" aria-label="Xem slide: Nhà thờ Domaine de Marie"><b class="tm">08:00</b><div><p class="rt">Nhà thờ Domaine de Marie<span class="go" aria-hidden="true">›</span></p><p class="rn">~1 km · sáng Thứ Sáu vắng</p></div></li><li class="reveal" data-goto="vuonhoa" role="link" tabindex="0" aria-label="Xem slide: Vườn hoa thành phố"><b class="tm">09:30</b><div><p class="rt">Vườn hoa thành phố <em>tuỳ chọn</em><span class="go" aria-hidden="true">›</span></p><p class="rn">+3,7 km · bờ bắc hồ</p></div></li><li class="reveal" data-goto="trua1" role="link" tabindex="0" aria-label="Xem slide: Ăn trưa, ngủ trưa 12h – 14h"><b class="tm">11:30</b><div><p class="rt">Ăn trưa, ngủ trưa 12h – 14h<span class="go" aria-hidden="true">›</span></p><p class="rn">+2,8 km về gần khách sạn</p></div></li><li class="reveal" data-goto="ga" role="link" tabindex="0" aria-label="Xem slide: Ga Đà Lạt"><b class="tm">14:30</b><div><p class="rt">Ga Đà Lạt<span class="go" aria-hidden="true">›</span></p><p class="rn">3,5 km · tàu cổ đi Trại Mát nếu thích</p></div></li><li class="reveal" data-goto="lamvien" role="link" tabindex="0" aria-label="Xem slide: Quảng trường Lâm Viên"><b class="tm">16:45</b><div><p class="rt">Quảng trường Lâm Viên<span class="go" aria-hidden="true">›</span></p><p class="rn">+1,2 km · hoàng hôn bên hồ</p></div></li><li class="reveal" data-goto="chodem" role="link" tabindex="0" aria-label="Xem slide: Chợ đêm &amp; lẩu gà lá é"><b class="tm">18:30</b><div><p class="rt">Chợ đêm &amp; lẩu gà lá é<span class="go" aria-hidden="true">›</span></p><p class="rn">+1,3 km · cách khách sạn ~300 m</p></div></li></ol>
 </div></section>
-<section class="slide place pl d1" data-sec="1" aria-label="Hồ Xuân Hương lúc bình minh">
+<section class="slide place pl d1" data-sec="1" data-key="nhanphong" aria-label="Nhận phòng Lanani">
+<div class="card">
+  <figure class="ph pph wipe"><img src="assets/nhanphong.jpg" alt="Nhận phòng Lanani"><span class="tag">Ảnh 06/2025</span></figure><a class="vid pvid pop" href="https://www.youtube.com/watch?v=XaH7jTp7UdE" target="_blank" rel="noopener" data-yt="XaH7jTp7UdE" aria-label="Xem video: THÈM 1 BUỔI SÁNG BÌNH YÊN Ở ĐÀ LẠT | Cà Phê Chil"><img src="assets/v-XaH7jTp7UdE.jpg" alt=""><span class="play" aria-hidden="true"></span><span class="vl">Video · 5:02</span></a>
+  <div class="col">
+    <div class="chips"><span class="chip reveal r1"><i></i>Ngày 1 · 05:00 – 05:30</span></div>
+    <h2 class="t reveal r2">Nhận phòng Lanani</h2>
+    <p class="lede reveal r3">Đã trả phí nhận phòng sớm: vào phòng ngay, tắm nước ấm, thay đồ ấm rồi đi bộ ra hồ.</p>
+    <div class="tips"><div class="tip reveal"><b>Gần đây</b><span>Chợ Đà Lạt ~300 m, mép hồ Xuân Hương ~600 m, phố Hoàng Diệu ~500 m.</span></div><div class="tip reveal"><b>Chuẩn bị</b><span>Sạc đầy điện thoại, mang áo khoác, khăn — 5h sáng chỉ khoảng 13–15°C.</span></div><div class="tip reveal"><b>Xe máy</b><span>Hẹn giờ giao xe với chỗ thuê; sáng nay đi bộ là đủ.</span></div></div>
+    <div class="frow reveal"><span class="fact">7 Phan Đình Phùng</span><a class="maplink" href="https://www.google.com/maps/search/?api=1&query=7%20Phan%20%C4%90%C3%ACnh%20Ph%C3%B9ng%2C%20%C4%90%C3%A0%20L%E1%BA%A1t" target="_blank" rel="noopener">Mở bản đồ ↗</a></div>
+  </div>
+</div></section>
+<section class="slide place pr d1" data-sec="1" data-key="xuanhuong" aria-label="Hồ Xuân Hương lúc bình minh">
 <div class="card">
   <figure class="ph pph wipe"><img src="assets/xuanhuong.jpg" alt="Hồ Xuân Hương lúc bình minh"><span class="tag">Ảnh 08/2026</span></figure><a class="vid pvid pop" href="https://www.youtube.com/watch?v=3FE0B1vQUzQ" target="_blank" rel="noopener" data-yt="3FE0B1vQUzQ" aria-label="Xem video: Bình minh đang lên trên hồ Xuân Hương Dalat"><img src="assets/v-3FE0B1vQUzQ.jpg" alt=""><span class="play" aria-hidden="true"></span><span class="vl">Video · 3:18</span></a>
   <div class="col">
@@ -560,7 +635,18 @@ h2.t{font-size:84px;line-height:1.05}
     <div class="frow reveal"><span class="fact">~600 m · đi bộ 10 phút</span><a class="maplink" href="https://www.google.com/maps/search/?api=1&query=H%E1%BB%93%20Xu%C3%A2n%20H%C6%B0%C6%A1ng%2C%20%C4%90%C3%A0%20L%E1%BA%A1t" target="_blank" rel="noopener">Mở bản đồ ↗</a></div>
   </div>
 </div></section>
-<section class="slide place pr d1" data-sec="1" aria-label="Nhà thờ Domaine de Marie">
+<section class="slide place pl d1" data-sec="1" data-key="xiumai" aria-label="Bánh mì xíu mại Hoàng Diệu">
+<div class="card">
+  <a class="vid pph vhero wipe" href="https://www.youtube.com/watch?v=Yp8H9XEwCxI" target="_blank" rel="noopener" data-yt="Yp8H9XEwCxI" aria-label="Xem video: Quán Ăn Sáng Ăn Trưa Đà Lạt, Bánh Mì Xíu Mại 47 Hoàng Diệu Đà Lạt "><img src="assets/vh-Yp8H9XEwCxI.jpg" alt=""><span class="play" aria-hidden="true"></span><span class="vl">Video đăng 11 tháng trước · bấm để xem</span></a>
+  <div class="col">
+    <div class="chips"><span class="chip reveal r1"><i></i>Ngày 1 · 07:00 – 07:45</span></div>
+    <h2 class="t reveal r2">Bánh mì xíu mại Hoàng Diệu</h2>
+    <p class="lede reveal r3">Bữa sáng kinh điển của Đà Lạt: chén xíu mại nóng chấm bánh mì giòn — ấm người sau buổi sáng lạnh.</p>
+    <div class="tips"><div class="tip reveal"><b>Gọi món</b><span>Một chén xíu mại và bánh mì; thêm ly sữa đậu nành nóng.</span></div><div class="tip reveal"><b>Giờ</b><span>Bán buổi sáng, khoảng 6 – 10h; đông nhất lúc 7 – 8h.</span></div><div class="tip reveal"><b>Tiếp theo</b><span>Từ đây đi ~1 km là tới nhà thờ Domaine de Marie.</span></div></div>
+    <div class="frow reveal"><span class="fact">~500 m phía tây khách sạn</span><a class="maplink" href="https://www.google.com/maps/search/?api=1&query=B%C3%A1nh%20m%C3%AC%20x%C3%ADu%20m%E1%BA%A1i%20Ho%C3%A0ng%20Di%E1%BB%87u%2C%20%C4%90%C3%A0%20L%E1%BA%A1t" target="_blank" rel="noopener">Mở bản đồ ↗</a></div>
+  </div>
+</div></section>
+<section class="slide place pr d1" data-sec="1" data-key="domaine" aria-label="Nhà thờ Domaine de Marie">
 <div class="card">
   <figure class="ph pph wipe"><img src="assets/domaine.jpg" alt="Nhà thờ Domaine de Marie"><span class="tag">Ảnh 06/2026</span></figure><a class="vid pvid pop" href="https://www.youtube.com/watch?v=IY0lUxxfKmI" target="_blank" rel="noopener" data-yt="IY0lUxxfKmI" aria-label="Xem video: NHÀ THỜ DOMAINE DE MARIE – NÉT HỒNG GIỮA TRÁI TIM ĐÀ LẠT"><img src="assets/v-IY0lUxxfKmI.jpg" alt=""><span class="play" aria-hidden="true"></span><span class="vl">Video · 6:33</span></a>
   <div class="col">
@@ -571,7 +657,7 @@ h2.t{font-size:84px;line-height:1.05}
     <div class="frow reveal"><span class="fact">Từ Hoàng Diệu ~1 km</span><span class="fact">Cách khách sạn 1,8 km</span><a class="maplink" href="https://www.google.com/maps/search/?api=1&query=Nh%C3%A0%20th%E1%BB%9D%20Domaine%20de%20Marie%2C%20%C4%90%C3%A0%20L%E1%BA%A1t" target="_blank" rel="noopener">Mở bản đồ ↗</a></div>
   </div>
 </div></section>
-<section class="slide place pl d1" data-sec="1" aria-label="Vườn hoa thành phố">
+<section class="slide place pl d1" data-sec="1" data-key="vuonhoa" aria-label="Vườn hoa thành phố">
 <div class="card">
   <a class="vid pph vhero wipe" href="https://www.youtube.com/watch?v=mX_fcYRLjQI" target="_blank" rel="noopener" data-yt="mX_fcYRLjQI" aria-label="Xem video: Đi một vòng Vườn Hoa Thành Phố Đà Lạt - cảnh nào cũng mê"><img src="assets/vh-mX_fcYRLjQI.jpg" alt=""><span class="play" aria-hidden="true"></span><span class="vl">Video đăng 7 tháng trước · bấm để xem</span></a>
   <div class="col">
@@ -582,7 +668,18 @@ h2.t{font-size:84px;line-height:1.05}
     <div class="frow reveal"><span class="fact">Từ Domaine +3,7 km</span><span class="fact">Về khách sạn 2,8 km</span><a class="maplink" href="https://www.google.com/maps/search/?api=1&query=V%C6%B0%E1%BB%9Dn%20hoa%20th%C3%A0nh%20ph%E1%BB%91%20%C4%90%C3%A0%20L%E1%BA%A1t" target="_blank" rel="noopener">Mở bản đồ ↗</a></div>
   </div>
 </div></section>
-<section class="slide place pr d1" data-sec="1" aria-label="Ga Đà Lạt">
+<section class="slide place pr d1" data-sec="1" data-key="trua1" aria-label="Ăn trưa &amp; ngủ trưa">
+<div class="card">
+  <a class="vid pph vhero wipe" href="https://www.youtube.com/watch?v=UzJUFlndATU" target="_blank" rel="noopener" data-yt="UzJUFlndATU" aria-label="Xem video: ĐÀ LẠT 2026 ❤️ FOOD TOUR ĂN SẬP ĐÀ LẠT | Bún Bò Thố Đá O Chín &amp; Loạt Món Ngon Không Thể Bỏ Qua!"><img src="assets/vh-UzJUFlndATU.jpg" alt=""><span class="play" aria-hidden="true"></span><span class="vl">Video đăng 2 tuần trước · bấm để xem</span></a>
+  <div class="col">
+    <div class="chips"><span class="chip reveal r1"><i></i>Ngày 1 · 11:30 – 14:00</span></div>
+    <h2 class="t reveal r2">Ăn trưa &amp; ngủ trưa</h2>
+    <p class="lede reveal r3">Về gần khách sạn ăn trưa rồi ngủ đúng 2 tiếng, 12h – 14h, để chiều còn sức đi chơi.</p>
+    <div class="tips"><div class="tip reveal"><b>Ăn gì</b><span>Cơm gà phố Hoàng Diệu, gần khách sạn; hoặc cơm Mậu Dịch, 30 Quang Trung (khoảng 10 – 15h).</span></div><div class="tip reveal"><b>Ngủ trưa</b><span>Đặt báo thức 13:45; dậy uống ly cà phê rồi đi.</span></div><div class="tip reveal"><b>Tiếp theo</b><span>14:30 chạy 3,5 km sang Ga Đà Lạt.</span></div></div>
+    <div class="frow reveal"><span class="fact">Ngủ 12h – 14h</span><a class="maplink" href="https://www.google.com/maps/search/?api=1&query=C%C6%A1m%20g%C3%A0%20Ho%C3%A0ng%20Di%E1%BB%87u%2C%20%C4%90%C3%A0%20L%E1%BA%A1t" target="_blank" rel="noopener">Mở bản đồ ↗</a></div>
+  </div>
+</div></section>
+<section class="slide place pl d1" data-sec="1" data-key="ga" aria-label="Ga Đà Lạt">
 <div class="card">
   <figure class="ph pph wipe"><img src="assets/ga.jpg" alt="Ga Đà Lạt"><span class="tag">Ảnh 05/2023</span></figure><a class="vid pvid pop" href="https://www.youtube.com/watch?v=e1Xyz8fom8U" target="_blank" rel="noopener" data-yt="e1Xyz8fom8U" aria-label="Xem video: nhà ga xe lửa Đà Lạt và tuyến đường sắt đi Trại Mát"><img src="assets/v-e1Xyz8fom8U.jpg" alt=""><span class="play" aria-hidden="true"></span><span class="vl">Video · 4:53</span></a>
   <div class="col">
@@ -593,7 +690,7 @@ h2.t{font-size:84px;line-height:1.05}
     <div class="frow reveal"><span class="fact">3,5 km từ khách sạn · 10 phút</span><a class="maplink" href="https://www.google.com/maps/search/?api=1&query=Ga%20%C4%90%C3%A0%20L%E1%BA%A1t" target="_blank" rel="noopener">Mở bản đồ ↗</a></div>
   </div>
 </div></section>
-<section class="slide place pl d1" data-sec="1" aria-label="Quảng trường Lâm Viên">
+<section class="slide place pr d1" data-sec="1" data-key="lamvien" aria-label="Quảng trường Lâm Viên">
 <div class="card">
   <a class="vid pph vhero wipe" href="https://www.youtube.com/watch?v=jR4TinOA75o" target="_blank" rel="noopener" data-yt="jR4TinOA75o" aria-label="Xem video: Toàn cảnh Hoa Dã Quỳ ở Quảng trường Lâm Viên Đà Lạt"><img src="assets/vh-jR4TinOA75o.jpg" alt=""><span class="play" aria-hidden="true"></span><span class="vl">Video đăng 4 tháng trước · bấm để xem</span></a>
   <div class="col">
@@ -604,7 +701,7 @@ h2.t{font-size:84px;line-height:1.05}
     <div class="frow reveal"><span class="fact">Từ Ga +1,2 km · 4 phút</span><a class="maplink" href="https://www.google.com/maps/search/?api=1&query=Qu%E1%BA%A3ng%20tr%C6%B0%E1%BB%9Dng%20L%C3%A2m%20Vi%C3%AAn%2C%20%C4%90%C3%A0%20L%E1%BA%A1t" target="_blank" rel="noopener">Mở bản đồ ↗</a></div>
   </div>
 </div></section>
-<section class="slide place pr d1" data-sec="1" aria-label="Chợ đêm &amp; ăn tối">
+<section class="slide place pl d1" data-sec="1" data-key="chodem" aria-label="Chợ đêm &amp; ăn tối">
 <div class="card">
   <figure class="ph pph wipe"><img src="assets/chodem.jpg" alt="Chợ đêm &amp; ăn tối"><span class="tag">Ảnh 10/2026</span></figure><a class="vid pvid pop" href="https://www.youtube.com/watch?v=t31Qierwf7c" target="_blank" rel="noopener" data-yt="t31Qierwf7c" aria-label="Xem video: Càn Quét Chợ Đêm Đà Lạt Lúc 12H Đêm, Món Ngon Nhất Định Phải Thử | Vi vu cùng Yuhi"><img src="assets/v-t31Qierwf7c.jpg" alt=""><span class="play" aria-hidden="true"></span><span class="vl">Video · 6:01</span></a>
   <div class="col">
@@ -624,9 +721,9 @@ h2.t{font-size:84px;line-height:1.05}
     <p class="am">Sáng đi về phía đông (Cầu Đất, Trại Mát), trưa ngủ 2 tiếng, chiều đi về phía nam (đèo Prenn, hồ Tuyền Lâm).</p>
     <figure class="ph aph"><img src="assets/d2panel.jpg" alt="Mây &amp; thiền"><span class="tag">Ảnh 02/2022</span></figure>
   </div>
-  <ol class="sched n8"><li class="reveal"><b class="tm">04:45</b><div><p class="rt">Săn mây đồi chè Cầu Đất <em>tuỳ chọn</em></p><p class="rn">28 km · ~55 phút, trời tối có sương</p></div></li><li class="reveal"><b class="tm">08:30</b><div><p class="rt">Chùa Linh Phước</p><p class="rn">Trên đường về · +18 km</p></div></li><li class="reveal"><b class="tm">10:00</b><div><p class="rt">Về trung tâm, cà phê</p><p class="rn">+11 km · ngồi chill gần hồ</p></div></li><li class="reveal"><b class="tm">11:30</b><div><p class="rt">Ăn trưa, ngủ trưa 12h – 14h</p><p class="rn">Nạp lại năng lượng</p></div></li><li class="reveal"><b class="tm">14:15</b><div><p class="rt">Máng trượt thác Datanla <em>tuỳ chọn</em></p><p class="rn">7 km về phía nam, đèo Prenn</p></div></li><li class="reveal"><b class="tm">15:30</b><div><p class="rt">Thiền viện Trúc Lâm</p><p class="rn">+2,6 km · hoặc cáp treo từ đồi Robin</p></div></li><li class="reveal"><b class="tm">17:00</b><div><p class="rt">Hoàng hôn hồ Tuyền Lâm</p><p class="rn">Bến hồ ngay dưới thiền viện</p></div></li><li class="reveal"><b class="tm">18:30</b><div><p class="rt">Về trung tâm ăn tối</p><p class="rn">6,6 km · đổ xăng sẵn cho mai</p></div></li></ol>
+  <ol class="sched n8"><li class="reveal" data-goto="caudat" role="link" tabindex="0" aria-label="Xem slide: Săn mây đồi chè Cầu Đất"><b class="tm">04:45</b><div><p class="rt">Săn mây đồi chè Cầu Đất <em>tuỳ chọn</em><span class="go" aria-hidden="true">›</span></p><p class="rn">28 km · ~55 phút, trời tối có sương</p></div></li><li class="reveal" data-goto="linhphuoc" role="link" tabindex="0" aria-label="Xem slide: Chùa Linh Phước"><b class="tm">08:30</b><div><p class="rt">Chùa Linh Phước<span class="go" aria-hidden="true">›</span></p><p class="rn">Trên đường về · +18 km</p></div></li><li class="reveal" data-goto="caphe2" role="link" tabindex="0" aria-label="Xem slide: Cà phê ngắm hồ Xuân Hương"><b class="tm">10:00</b><div><p class="rt">Cà phê ngắm hồ Xuân Hương<span class="go" aria-hidden="true">›</span></p><p class="rn">+11 km · ban công nhìn ra hồ</p></div></li><li class="reveal" data-goto="trua2" role="link" tabindex="0" aria-label="Xem slide: Ăn trưa, ngủ trưa 12h – 14h"><b class="tm">11:30</b><div><p class="rt">Ăn trưa, ngủ trưa 12h – 14h<span class="go" aria-hidden="true">›</span></p><p class="rn">Nạp lại năng lượng</p></div></li><li class="reveal" data-goto="datanla" role="link" tabindex="0" aria-label="Xem slide: Máng trượt thác Datanla"><b class="tm">14:15</b><div><p class="rt">Máng trượt thác Datanla <em>tuỳ chọn</em><span class="go" aria-hidden="true">›</span></p><p class="rn">7 km về phía nam, đèo Prenn</p></div></li><li class="reveal" data-goto="truclam" role="link" tabindex="0" aria-label="Xem slide: Thiền viện Trúc Lâm"><b class="tm">15:30</b><div><p class="rt">Thiền viện Trúc Lâm<span class="go" aria-hidden="true">›</span></p><p class="rn">+2,6 km · hoặc cáp treo từ đồi Robin</p></div></li><li class="reveal" data-goto="tuyenlam" role="link" tabindex="0" aria-label="Xem slide: Hoàng hôn hồ Tuyền Lâm"><b class="tm">17:00</b><div><p class="rt">Hoàng hôn hồ Tuyền Lâm<span class="go" aria-hidden="true">›</span></p><p class="rn">Bến hồ ngay dưới thiền viện</p></div></li><li class="reveal" data-goto="toi2" role="link" tabindex="0" aria-label="Xem slide: Bánh căn Nhà Chung"><b class="tm">18:30</b><div><p class="rt">Bánh căn Nhà Chung<span class="go" aria-hidden="true">›</span></p><p class="rn">Trên đường về · gần nhà thờ Con Gà</p></div></li></ol>
 </div></section>
-<section class="slide place pl d2" data-sec="2" aria-label="Săn mây đồi chè Cầu Đất">
+<section class="slide place pl d2" data-sec="2" data-key="caudat" aria-label="Săn mây đồi chè Cầu Đất">
 <div class="card">
   <a class="vid pph vhero wipe" href="https://www.youtube.com/watch?v=WazWfq5Zdw8" target="_blank" rel="noopener" data-yt="WazWfq5Zdw8" aria-label="Xem video: Hướng dẫn săn mây Đồi chè Cầu Đất"><img src="assets/vh-WazWfq5Zdw8.jpg" alt=""><span class="play" aria-hidden="true"></span><span class="vl">Video đăng 1 năm trước · bấm để xem</span></a>
   <div class="col">
@@ -637,7 +734,7 @@ h2.t{font-size:84px;line-height:1.05}
     <div class="frow reveal"><span class="fact">28 km · ~55 phút</span><span class="fact">Ngủ nướng? 8h đi thẳng Linh Phước</span><a class="maplink" href="https://www.google.com/maps/search/?api=1&query=%C4%90%E1%BB%93i%20ch%C3%A8%20C%E1%BA%A7u%20%C4%90%E1%BA%A5t%2C%20%C4%90%C3%A0%20L%E1%BA%A1t" target="_blank" rel="noopener">Mở bản đồ ↗</a></div>
   </div>
 </div></section>
-<section class="slide place pr d2" data-sec="2" aria-label="Chùa Linh Phước">
+<section class="slide place pr d2" data-sec="2" data-key="linhphuoc" aria-label="Chùa Linh Phước">
 <div class="card">
   <figure class="ph pph wipe"><img src="assets/linhphuoc.jpg" alt="Chùa Linh Phước"><span class="tag">Ảnh 02/2022</span></figure><a class="vid pvid pop" href="https://www.youtube.com/watch?v=jcn1qIRLOQc" target="_blank" rel="noopener" data-yt="jcn1qIRLOQc" aria-label="Xem video: Chùa Linh Phước Đà Lạt - Ngôi Chùa Giữ Nhiều Kỷ Lục Nhất Việt Nam | Vi vu cùng Yuhi"><img src="assets/v-jcn1qIRLOQc.jpg" alt=""><span class="play" aria-hidden="true"></span><span class="vl">Video · 5:55</span></a>
   <div class="col">
@@ -648,7 +745,29 @@ h2.t{font-size:84px;line-height:1.05}
     <div class="frow reveal"><span class="fact">Từ Cầu Đất +18 km</span><span class="fact">Về khách sạn 11 km</span><a class="maplink" href="https://www.google.com/maps/search/?api=1&query=Ch%C3%B9a%20Linh%20Ph%C6%B0%E1%BB%9Bc%2C%20Tr%E1%BA%A1i%20M%C3%A1t%2C%20%C4%90%C3%A0%20L%E1%BA%A1t" target="_blank" rel="noopener">Mở bản đồ ↗</a></div>
   </div>
 </div></section>
-<section class="slide place pl d2" data-sec="2" aria-label="Máng trượt thác Datanla">
+<section class="slide place pl d2" data-sec="2" data-key="caphe2" aria-label="Cà phê ngắm hồ Xuân Hương">
+<div class="card">
+  <a class="vid pph vhero wipe" href="https://www.youtube.com/watch?v=naEzzatXy3g" target="_blank" rel="noopener" data-yt="naEzzatXy3g" aria-label="Xem video: XUÂN HƯƠNG GARDEN COFFEE, CẠNH HỒ XUÂN HƯƠNG, THƯỞNG THỨC CÀ PHÊ, NGẮM CẢNH, CHỤP ẢNH LƯU NIỆM"><img src="assets/vh-naEzzatXy3g.jpg" alt=""><span class="play" aria-hidden="true"></span><span class="vl">Video đăng 2 tuần trước · bấm để xem</span></a>
+  <div class="col">
+    <div class="chips"><span class="chip reveal r1"><i></i>Ngày 2 · 10:00 – 11:15</span></div>
+    <h2 class="t reveal r2">Cà phê ngắm hồ Xuân Hương</h2>
+    <p class="lede reveal r3">Về tới trung tâm thì ghé Xuân Hương Garden Coffee: ban công nhìn trọn mặt hồ, ngồi chill sau buổi sáng dậy sớm.</p>
+    <div class="tips"><div class="tip reveal"><b>Ngồi đâu</b><span>Ban công hoặc sân vườn hướng ra hồ.</span></div><div class="tip reveal"><b>Đường đi</b><span>Từ chợ Đà Lạt qua cầu Ông Đạo, theo đường Trần Quốc Toản ven hồ.</span></div><div class="tip reveal"><b>Quán khác</b><span>Sunshine Coffee cũng nhìn thẳng ra hồ Xuân Hương.</span></div></div>
+    <div class="frow reveal"><span class="fact">Đường ven hồ · gần chợ</span><a class="maplink" href="https://www.google.com/maps/search/?api=1&query=Xu%C3%A2n%20H%C6%B0%C6%A1ng%20Garden%20Coffee%2C%20%C4%90%C3%A0%20L%E1%BA%A1t" target="_blank" rel="noopener">Mở bản đồ ↗</a></div>
+  </div>
+</div></section>
+<section class="slide place pr d2" data-sec="2" data-key="trua2" aria-label="Ăn trưa &amp; ngủ trưa">
+<div class="card">
+  <a class="vid pph vhero wipe" href="https://www.youtube.com/watch?v=0ho8MzH_dqw" target="_blank" rel="noopener" data-yt="0ho8MzH_dqw" aria-label="Xem video: CƠM GÀ XỐI MỠ BÀ QUÝ - QUÁN CƠM GÀ NGON KHÔNG THỂ KHÔNG GHÉ"><img src="assets/vh-0ho8MzH_dqw.jpg" alt=""><span class="play" aria-hidden="true"></span><span class="vl">Video đăng 1 năm trước · bấm để xem</span></a>
+  <div class="col">
+    <div class="chips"><span class="chip reveal r1"><i></i>Ngày 2 · 11:30 – 14:00</span></div>
+    <h2 class="t reveal r2">Ăn trưa &amp; ngủ trưa</h2>
+    <p class="lede reveal r3">Ăn trưa rồi về phòng ngủ 12h – 14h — chiều nay đi về phía nam, qua đèo Prenn.</p>
+    <div class="tips"><div class="tip reveal"><b>Ăn gì</b><span>Cơm gà xối mỡ, hoặc bánh ướt lòng gà nếu muốn nhẹ bụng.</span></div><div class="tip reveal"><b>Ngủ trưa</b><span>Báo thức 13:45, 14:15 xuất phát đi Datanla.</span></div><div class="tip reveal"><b>Lưu ý</b><span>Thứ Bảy quán đông — tới trước 11:45 cho đỡ chờ.</span></div></div>
+    <div class="frow reveal"><span class="fact">Ngủ 12h – 14h</span><a class="maplink" href="https://www.google.com/maps/search/?api=1&query=C%C6%A1m%20g%C3%A0%20x%E1%BB%91i%20m%E1%BB%A1%20B%C3%A0%20Qu%C3%BD%2C%20%C4%90%C3%A0%20L%E1%BA%A1t" target="_blank" rel="noopener">Mở bản đồ ↗</a></div>
+  </div>
+</div></section>
+<section class="slide place pl d2" data-sec="2" data-key="datanla" aria-label="Máng trượt thác Datanla">
 <div class="card">
   <a class="vid pph vhero wipe" href="https://www.youtube.com/watch?v=vGdn0KtSPu0" target="_blank" rel="noopener" data-yt="vGdn0KtSPu0" aria-label="Xem video: Thử cảm giác mạnh XE TRƯỢT DATANLA ĐÀ LẠT dài nhất Đông Nam Á cùng Gia Đình! | Insta360 Ace Pro 4K"><img src="assets/vh-vGdn0KtSPu0.jpg" alt=""><span class="play" aria-hidden="true"></span><span class="vl">Video đăng 4 tháng trước · bấm để xem</span></a>
   <div class="col">
@@ -659,15 +778,37 @@ h2.t{font-size:84px;line-height:1.05}
     <div class="frow reveal"><span class="fact">7 km · ~20 phút về phía nam</span><a class="maplink" href="https://www.google.com/maps/search/?api=1&query=Th%C3%A1c%20Datanla%2C%20%C4%90%C3%A0%20L%E1%BA%A1t" target="_blank" rel="noopener">Mở bản đồ ↗</a></div>
   </div>
 </div></section>
-<section class="slide place pr d2" data-sec="2" aria-label="Thiền viện Trúc Lâm &amp; hồ Tuyền Lâm">
+<section class="slide place pr d2" data-sec="2" data-key="truclam" aria-label="Thiền viện Trúc Lâm">
 <div class="card">
-  <figure class="ph pph wipe"><img src="assets/truclam.jpg" alt="Thiền viện Trúc Lâm &amp; hồ Tuyền Lâm"><span class="tag">Ảnh 02/2022</span></figure><a class="vid pvid pop" href="https://www.youtube.com/watch?v=wie9jCofag0" target="_blank" rel="noopener" data-yt="wie9jCofag0" aria-label="Xem video: Thiền Viện Trúc Lâm Đà Lạt – Chốn Bình Yên Giữa Núi Rừng | Du Lịch Thiên Nhiên Cùng Người Quảng Nam"><img src="assets/v-wie9jCofag0.jpg" alt=""><span class="play" aria-hidden="true"></span><span class="vl">Video · 8:47</span></a>
+  <figure class="ph pph wipe"><img src="assets/truclam.jpg" alt="Thiền viện Trúc Lâm"><span class="tag">Ảnh 02/2022</span></figure><a class="vid pvid pop" href="https://www.youtube.com/watch?v=wie9jCofag0" target="_blank" rel="noopener" data-yt="wie9jCofag0" aria-label="Xem video: Thiền Viện Trúc Lâm Đà Lạt – Chốn Bình Yên Giữa Núi Rừng | Du Lịch Thiên Nhiên Cùng Người Quảng Nam"><img src="assets/v-wie9jCofag0.jpg" alt=""><span class="play" aria-hidden="true"></span><span class="vl">Video · 8:47</span></a>
   <div class="col">
-    <div class="chips"><span class="chip reveal r1"><i></i>Ngày 2 · 15:30 – 17:30</span></div>
-    <h2 class="t reveal r2">Thiền viện Trúc Lâm &amp; hồ Tuyền Lâm</h2>
-    <p class="lede reveal r3">Thiền viện yên tĩnh giữa rừng thông, phía dưới là hồ Tuyền Lâm xanh — khoảng chậm nhất của chuyến đi.</p>
-    <div class="tips"><div class="tip reveal"><b>Đường đi</b><span>Từ Datanla 2,6 km. Muốn ngắm rừng thông từ trên cao: cáp treo khứ hồi từ đồi Robin (~12 phút).</span></div><div class="tip reveal"><b>Chụp</b><span>Chánh điện giữa vườn hoa, rồi xuống bến hồ ngồi đợi hoàng hôn.</span></div><div class="tip reveal"><b>Lưu ý</b><span>Giữ yên lặng, mặc kín đáo; mặt trời lặn khoảng 17:15 – 17:30.</span></div></div>
+    <div class="chips"><span class="chip reveal r1"><i></i>Ngày 2 · 15:30 – 17:00</span></div>
+    <h2 class="t reveal r2">Thiền viện Trúc Lâm</h2>
+    <p class="lede reveal r3">Thiền viện yên tĩnh giữa rừng thông, nhìn xuống hồ Tuyền Lâm xanh — khoảng chậm nhất của chuyến đi.</p>
+    <div class="tips"><div class="tip reveal"><b>Đường đi</b><span>Từ Datanla 2,6 km. Muốn ngắm rừng thông từ trên cao: cáp treo khứ hồi từ đồi Robin (~12 phút).</span></div><div class="tip reveal"><b>Chụp</b><span>Chánh điện giữa vườn hoa, gác chuông và lối đi lát đá.</span></div><div class="tip reveal"><b>Tiếp theo</b><span>Giữ yên lặng, mặc kín đáo; 17h đi bộ xuống bến hồ chờ hoàng hôn.</span></div></div>
     <div class="frow reveal"><span class="fact">Từ Datanla +2,6 km</span><span class="fact">Về khách sạn 6,6 km</span><a class="maplink" href="https://www.google.com/maps/search/?api=1&query=Thi%E1%BB%81n%20vi%E1%BB%87n%20Tr%C3%BAc%20L%C3%A2m%20%C4%90%C3%A0%20L%E1%BA%A1t" target="_blank" rel="noopener">Mở bản đồ ↗</a></div>
+  </div>
+</div></section>
+<section class="slide place pl d2" data-sec="2" data-key="tuyenlam" aria-label="Hoàng hôn hồ Tuyền Lâm">
+<div class="card">
+  <a class="vid pph vhero wipe" href="https://www.youtube.com/watch?v=nxzGGjuuKt0" target="_blank" rel="noopener" data-yt="nxzGGjuuKt0" aria-label="Xem video: Hoàng Hôn  Hồ Tuyền Lâm Đà Lạt | Flycam"><img src="assets/vh-nxzGGjuuKt0.jpg" alt=""><span class="play" aria-hidden="true"></span><span class="vl">Video đăng 6 tháng trước · bấm để xem</span></a>
+  <div class="col">
+    <div class="chips"><span class="chip reveal r1"><i></i>Ngày 2 · 17:00 – 18:00</span></div>
+    <h2 class="t reveal r2">Hoàng hôn hồ Tuyền Lâm</h2>
+    <p class="lede reveal r3">Từ thiền viện đi bộ xuống bến hồ: mặt nước phẳng lặng, rừng thông hai bên, mặt trời lặn sau dãy núi.</p>
+    <div class="tips"><div class="tip reveal"><b>Ngồi đâu</b><span>Bến thuyền dưới chân thiền viện, nhìn về phía tây.</span></div><div class="tip reveal"><b>Giờ</b><span>Mặt trời lặn khoảng 17:15 – 17:30; ở thêm 15 phút cho trời chuyển màu.</span></div><div class="tip reveal"><b>Về</b><span>Trời tối nhanh và lạnh — mặc áo ấm, chạy chậm qua đèo Prenn.</span></div></div>
+    <div class="frow reveal"><span class="fact">Ngay dưới Trúc Lâm</span><a class="maplink" href="https://www.google.com/maps/search/?api=1&query=H%E1%BB%93%20Tuy%E1%BB%81n%20L%C3%A2m%2C%20%C4%90%C3%A0%20L%E1%BA%A1t" target="_blank" rel="noopener">Mở bản đồ ↗</a></div>
+  </div>
+</div></section>
+<section class="slide place pr d2" data-sec="2" data-key="toi2" aria-label="Bánh căn Nhà Chung">
+<div class="card">
+  <a class="vid pph vhero wipe" href="https://www.youtube.com/watch?v=sU4ZJWl4a0g" target="_blank" rel="noopener" data-yt="sU4ZJWl4a0g" aria-label="Xem video: Đà Lạt 2026 - Bánh căn Nhà Chung."><img src="assets/vh-sU4ZJWl4a0g.jpg" alt=""><span class="play" aria-hidden="true"></span><span class="vl">Video đăng 6 tháng trước · bấm để xem</span></a>
+  <div class="col">
+    <div class="chips"><span class="chip reveal r1"><i></i>Ngày 2 · 18:30 – 20:00</span></div>
+    <h2 class="t reveal r2">Bánh căn Nhà Chung</h2>
+    <p class="lede reveal r3">Trên đường từ đèo Prenn về, ghé bánh căn Nhà Chung cạnh nhà thờ Con Gà — đổ khuôn đất nóng hổi, chấm nước xíu mại.</p>
+    <div class="tips"><div class="tip reveal"><b>Gọi món</b><span>Bánh căn trứng, bánh căn thập cẩm, kèm chén xíu mại.</span></div><div class="tip reveal"><b>Giờ</b><span>Mở khoảng 14 – 21h; tối Thứ Bảy đông, có thể phải chờ.</span></div><div class="tip reveal"><b>Sau đó</b><span>Đổ đầy xăng, về ngủ sớm.</span></div></div>
+    <div class="frow reveal"><span class="fact">~1 km khách sạn</span><a class="maplink" href="https://www.google.com/maps/search/?api=1&query=B%C3%A1nh%20c%C4%83n%20Nh%C3%A0%20Chung%2C%20%C4%90%C3%A0%20L%E1%BA%A1t" target="_blank" rel="noopener">Mở bản đồ ↗</a></div>
   </div>
 </div></section>
 <section class="slide agenda d3" data-sec="3" aria-label="Ngày 3 — Quà &amp; về">
@@ -676,12 +817,23 @@ h2.t{font-size:84px;line-height:1.05}
     <p class="an">Ngày 3</p>
     <p class="ad">Chủ Nhật · 13.12</p>
     <h2 class="at">Quà &amp; về</h2>
-    <p class="am">Buổi sáng nhẹ nhàng: nhà thờ Con Gà, mua quà ở chợ sát khách sạn, rồi thong thả trả phòng.</p>
+    <p class="am">Buổi sáng nhẹ nhàng: nhà thờ Con Gà, mua quà ở chợ sát khách sạn, cà phê rồi thong thả ra xe.</p>
     <figure class="ph aph"><img src="assets/d3panel.jpg" alt="Quà &amp; về"><span class="tag">Ảnh 02/2025</span></figure>
   </div>
-  <ol class="sched n7"><li class="reveal"><b class="tm">07:30</b><div><p class="rt">Ăn sáng gần khách sạn</p><p class="rn">Không cần dậy sớm</p></div></li><li class="reveal"><b class="tm">08:30</b><div><p class="rt">Nhà thờ Con Gà</p><p class="rn">2,2 km · đường một chiều nên hơi vòng</p></div></li><li class="reveal"><b class="tm">09:30</b><div><p class="rt">Chợ Đà Lạt mua quà</p><p class="rn">+1,1 km · sát khách sạn</p></div></li><li class="reveal"><b class="tm">11:00</b><div><p class="rt">Cà phê, ăn trưa</p><p class="rn">Đi bộ quanh khách sạn</p></div></li><li class="reveal"><b class="tm">11:45</b><div><p class="rt">Trả xe máy</p><p class="rn">Theo giờ đã hẹn với chỗ thuê</p></div></li><li class="reveal"><b class="tm">12:00</b><div><p class="rt">Trả phòng, gửi đồ</p><p class="rn">Ngồi cà phê đợi xe</p></div></li><li class="reveal"><b class="tm">15:00</b><div><p class="rt">Xe Thành Bưởi về</p><p class="rn">Gọi nhà xe xác nhận giờ xe trung chuyển đón</p></div></li></ol>
+  <ol class="sched n6"><li class="reveal" data-goto="sang3" role="link" tabindex="0" aria-label="Xem slide: Bánh ướt lòng gà"><b class="tm">07:30</b><div><p class="rt">Bánh ướt lòng gà<span class="go" aria-hidden="true">›</span></p><p class="rn">Bữa sáng cuối ở Đà Lạt</p></div></li><li class="reveal" data-goto="conga" role="link" tabindex="0" aria-label="Xem slide: Nhà thờ Con Gà"><b class="tm">08:30</b><div><p class="rt">Nhà thờ Con Gà<span class="go" aria-hidden="true">›</span></p><p class="rn">2,2 km · đường một chiều nên hơi vòng</p></div></li><li class="reveal" data-goto="cho" role="link" tabindex="0" aria-label="Xem slide: Chợ Đà Lạt mua quà"><b class="tm">09:30</b><div><p class="rt">Chợ Đà Lạt mua quà<span class="go" aria-hidden="true">›</span></p><p class="rn">+1,1 km · sát khách sạn</p></div></li><li class="reveal" data-goto="caphe3" role="link" tabindex="0" aria-label="Xem slide: Cà phê Tùng &amp; ăn trưa"><b class="tm">11:00</b><div><p class="rt">Cà phê Tùng &amp; ăn trưa<span class="go" aria-hidden="true">›</span></p><p class="rn">Khu Hòa Bình · đi bộ</p></div></li><li class="reveal" data-goto="traphong" role="link" tabindex="0" aria-label="Xem slide: Trả xe máy, trả phòng"><b class="tm">11:45</b><div><p class="rt">Trả xe máy, trả phòng<span class="go" aria-hidden="true">›</span></p><p class="rn">Gửi hành lý ở lễ tân</p></div></li><li class="reveal" data-goto="xeve" role="link" tabindex="0" aria-label="Xem slide: Xe Thành Bưởi về Sài Gòn"><b class="tm">15:00</b><div><p class="rt">Xe Thành Bưởi về Sài Gòn<span class="go" aria-hidden="true">›</span></p><p class="rn">Xác nhận giờ xe trung chuyển</p></div></li></ol>
 </div></section>
-<section class="slide place pl d3" data-sec="3" aria-label="Nhà thờ Con Gà">
+<section class="slide place pl d3" data-sec="3" data-key="sang3" aria-label="Bánh ướt lòng gà">
+<div class="card">
+  <a class="vid pph vhero wipe" href="https://www.youtube.com/watch?v=JuFsoIJOOdY" target="_blank" rel="noopener" data-yt="JuFsoIJOOdY" aria-label="Xem video: BÁNH ƯỚT LÒNG GÀ NGON NHẤT ĐÀ LẠT _ QUÁN QUÁ TẢI KHÔNG NHẬN KHÁCH"><img src="assets/vh-JuFsoIJOOdY.jpg" alt=""><span class="play" aria-hidden="true"></span><span class="vl">Video đăng 9 tháng trước · bấm để xem</span></a>
+  <div class="col">
+    <div class="chips"><span class="chip reveal r1"><i></i>Ngày 3 · 07:30 – 08:15</span></div>
+    <h2 class="t reveal r2">Bánh ướt lòng gà</h2>
+    <p class="lede reveal r3">Bữa sáng cuối ở Đà Lạt: bánh ướt mềm, gà xé, lòng gà, rau răm — món ăn sáng rất Đà Lạt.</p>
+    <div class="tips"><div class="tip reveal"><b>Gọi món</b><span>Một phần bánh ướt lòng gà, thêm chén nước dùng gà.</span></div><div class="tip reveal"><b>Ở đâu</b><span>Nhiều quán quanh trung tâm — bấm Mở bản đồ tìm quán gần nhất.</span></div><div class="tip reveal"><b>Tiếp theo</b><span>8:30 chạy sang nhà thờ Con Gà.</span></div></div>
+    <div class="frow reveal"><span class="fact">Gần khách sạn</span><a class="maplink" href="https://www.google.com/maps/search/?api=1&query=B%C3%A1nh%20%C6%B0%E1%BB%9Bt%20l%C3%B2ng%20g%C3%A0%2C%20%C4%90%C3%A0%20L%E1%BA%A1t" target="_blank" rel="noopener">Mở bản đồ ↗</a></div>
+  </div>
+</div></section>
+<section class="slide place pr d3" data-sec="3" data-key="conga" aria-label="Nhà thờ Con Gà">
 <div class="card">
   <a class="vid pph vhero wipe" href="https://www.youtube.com/watch?v=0zHHeguU07E" target="_blank" rel="noopener" data-yt="0zHHeguU07E" aria-label="Xem video: Du lịch Đà Lạt: Nhà thờ Con Gà và kiến trúc cổ điển | Kim Liên Pi-Vi"><img src="assets/vh-0zHHeguU07E.jpg" alt=""><span class="play" aria-hidden="true"></span><span class="vl">Video đăng 1 năm trước · bấm để xem</span></a>
   <div class="col">
@@ -692,7 +844,7 @@ h2.t{font-size:84px;line-height:1.05}
     <div class="frow reveal"><span class="fact">2,2 km từ khách sạn · 6 phút</span><a class="maplink" href="https://www.google.com/maps/search/?api=1&query=Nh%C3%A0%20th%E1%BB%9D%20Ch%C3%A1nh%20t%C3%B2a%20%C4%90%C3%A0%20L%E1%BA%A1t" target="_blank" rel="noopener">Mở bản đồ ↗</a></div>
   </div>
 </div></section>
-<section class="slide place pr d3" data-sec="3" aria-label="Chợ Đà Lạt mua quà">
+<section class="slide place pl d3" data-sec="3" data-key="cho" aria-label="Chợ Đà Lạt mua quà">
 <div class="card">
   <figure class="ph pph wipe"><img src="assets/cho.jpg" alt="Chợ Đà Lạt mua quà"><span class="tag">Ảnh 09/2026</span></figure><a class="vid pvid pop" href="https://www.youtube.com/watch?v=eGPI8mKquzE" target="_blank" rel="noopener" data-yt="eGPI8mKquzE" aria-label="Xem video: Chợ Đà Lạt | Thử Thách 100K"><img src="assets/v-eGPI8mKquzE.jpg" alt=""><span class="play" aria-hidden="true"></span><span class="vl">Video · 15:02</span></a>
   <div class="col">
@@ -701,6 +853,39 @@ h2.t{font-size:84px;line-height:1.05}
     <p class="lede reveal r3">Điểm cuối chuyến đi, sát khách sạn — mua quà xong đi bộ về là vừa giờ trả phòng.</p>
     <div class="tips"><div class="tip reveal"><b>Mua gì</b><span>Atiso, trà atiso, mứt dâu, hồng treo gió, bánh tráng phô mai.</span></div><div class="tip reveal"><b>Mẹo</b><span>Xem vài sạp trước khi mua; hồng treo gió nên chọn loại hút chân không.</span></div><div class="tip reveal"><b>Lưu ý</b><span>Đồ khô nhẹ thì mua; trái cây tươi dễ dập khi đi xe đêm.</span></div></div>
     <div class="frow reveal"><span class="fact">Từ Con Gà +1,1 km</span><span class="fact">Về khách sạn ~300 m</span><a class="maplink" href="https://www.google.com/maps/search/?api=1&query=Ch%E1%BB%A3%20%C4%90%C3%A0%20L%E1%BA%A1t" target="_blank" rel="noopener">Mở bản đồ ↗</a></div>
+  </div>
+</div></section>
+<section class="slide place pr d3" data-sec="3" data-key="caphe3" aria-label="Cà phê Tùng &amp; ăn trưa">
+<div class="card">
+  <a class="vid pph vhero wipe" href="https://www.youtube.com/watch?v=O1hQIGMYTcA" target="_blank" rel="noopener" data-yt="O1hQIGMYTcA" aria-label="Xem video: Cà phê Tùng Đà Lạt trước 1975"><img src="assets/vh-O1hQIGMYTcA.jpg" alt=""><span class="play" aria-hidden="true"></span><span class="vl">Video đăng 1 năm trước · bấm để xem</span></a>
+  <div class="col">
+    <div class="chips"><span class="chip reveal r1"><i></i>Ngày 3 · 11:00 – 11:45</span></div>
+    <h2 class="t reveal r2">Cà phê Tùng &amp; ăn trưa</h2>
+    <p class="lede reveal r3">Quán cà phê lâu đời ở Khu Hòa Bình, ngay sát khách sạn — ngồi nhìn phố một lúc trước khi rời Đà Lạt.</p>
+    <div class="tips"><div class="tip reveal"><b>Ở đâu</b><span>6 Khu Hòa Bình, mở khoảng 7:30 – 22:00.</span></div><div class="tip reveal"><b>Ăn trưa</b><span>Ăn nhẹ quanh chợ: bánh mì, bún, cơm gà — đều đi bộ được.</span></div><div class="tip reveal"><b>Không gian</b><span>Quán nhỏ, nội thất cổ — hợp ngồi chậm.</span></div></div>
+    <div class="frow reveal"><span class="fact">Sát khách sạn · đi bộ</span><a class="maplink" href="https://www.google.com/maps/search/?api=1&query=Cafe%20T%C3%B9ng%2C%20Khu%20H%C3%B2a%20B%C3%ACnh%2C%20%C4%90%C3%A0%20L%E1%BA%A1t" target="_blank" rel="noopener">Mở bản đồ ↗</a></div>
+  </div>
+</div></section>
+<section class="slide place pl d3" data-sec="3" data-key="traphong" aria-label="Trả xe máy &amp; trả phòng">
+<div class="card">
+  <div class="ph pph kvis wipe" aria-hidden="true"><div class="kt"><i class="kt-hole"></i><p class="kt-l">Lanani</p><p class="kt-a">7 Phan Đình Phùng</p><p class="kt-t">Trả phòng<b>12:00</b></p><p class="kt-d">Chủ Nhật 13.12</p></div></div>
+  <div class="col">
+    <div class="chips"><span class="chip reveal r1"><i></i>Ngày 3 · 11:45 – 12:00</span></div>
+    <h2 class="t reveal r2">Trả xe máy &amp; trả phòng</h2>
+    <p class="lede reveal r3">Gom đồ từ tối hôm trước, về là trả phòng nhanh; gửi hành lý ở lễ tân tới giờ xe đón.</p>
+    <div class="tips"><div class="tip reveal"><b>Xe máy</b><span>Đổ lại xăng như lúc nhận, chụp ảnh đồng hồ xăng, nhận lại giấy tờ.</span></div><div class="tip reveal"><b>Phòng</b><span>Kiểm tra sạc, giấy tờ, áo khoác; gửi hành lý ở lễ tân.</span></div><div class="tip reveal"><b>Chờ xe</b><span>Ngồi cà phê gần khách sạn tới giờ xe trung chuyển.</span></div></div>
+    <div class="frow reveal"><span class="fact">Trả phòng 12:00</span></div>
+  </div>
+</div></section>
+<section class="slide place pr d3" data-sec="3" data-key="xeve" aria-label="Xe Thành Bưởi về Sài Gòn">
+<div class="card">
+  <div class="ph pph tvis wipe" aria-hidden="true"><div class="tk"><div class="tk-main"><p class="tk-l">Vé xe giường nằm · Thành Bưởi</p><p class="tk-route"><b>Đà Lạt</b><i></i><b>Sài Gòn</b></p><div class="tk-row"><span>Giờ chạy<b>15:00</b></span><span>Ngày<b>Chủ Nhật 13.12</b></span></div><p class="tk-note">~6 – 7 tiếng</p></div><div class="tk-stub"><b>15:00</b><span>Chủ Nhật 13.12</span></div></div></div><a class="vid pvid pop" href="https://www.youtube.com/watch?v=zEMUTkIQXQA" target="_blank" rel="noopener" data-yt="zEMUTkIQXQA" aria-label="Xem video: Xe khách giường nằm Đà Lạt - Sài Gòn: Sự thật phòng chờ VIP và mang thú cưng?"><img src="assets/v-zEMUTkIQXQA.jpg" alt=""><span class="play" aria-hidden="true"></span><span class="vl">Video · 18:51</span></a>
+  <div class="col">
+    <div class="chips"><span class="chip reveal r1"><i></i>Ngày 3 · 15:00</span></div>
+    <h2 class="t reveal r2">Xe Thành Bưởi về Sài Gòn</h2>
+    <p class="lede reveal r3">Lên xe buổi chiều, về Sài Gòn buổi tối — mang theo quà và vài trăm tấm ảnh.</p>
+    <div class="tips"><div class="tip reveal"><b>Xác nhận</b><span>Gọi nhà xe trước 1 ngày: điểm đón và giờ xe trung chuyển tới khách sạn.</span></div><div class="tip reveal"><b>Trên xe</b><span>Áo khoác mỏng, nước, đồ ăn nhẹ; qua đèo Bảo Lộc lúc chiều ngắm cảnh.</span></div><div class="tip reveal"><b>Quà</b><span>Đồ khô gửi gầm xe; hoa tươi và dâu cầm theo người.</span></div></div>
+    <div class="frow reveal"><span class="fact">~6 – 7 tiếng</span></div>
   </div>
 </div></section>
 <section class="slide food tp" data-sec="4" aria-label="Ăn gì">
@@ -731,8 +916,8 @@ h2.t{font-size:84px;line-height:1.05}
   <span class="chip reveal r1"><i></i>Nguồn</span>
   <h2 class="t reveal r2">Ảnh & video trong bộ slide</h2>
   <div class="cgrid">
-    <div class="reveal"><h3>Ảnh · Wikimedia Commons (chụp 2022 – 2026)</h3><ul><li><a href="https://commons.wikimedia.org/wiki/File:Hoa_dalat_travel_khao_sat_nha_tho_domaine_de_marie_6.jpg" target="_blank" rel="noopener">Hoa dalat travel khao sat nha tho domaine de marie 6</a> — Diachiamthuc23 · CC BY-SA 4.0 · 2026-06</li><li><a href="https://commons.wikimedia.org/wiki/File:Tithonia_diversifolia_in_sunset.jpg" target="_blank" rel="noopener">Tithonia diversifolia in sunset</a> — Alemfjr · CC0 · 2022-09</li><li><a href="https://commons.wikimedia.org/wiki/File:Xuan_Huong_Lake_(panorama).jpg" target="_blank" rel="noopener">Xuan Huong Lake (panorama)</a> — Trần Huy Phương · CC BY-SA 3.0 · 2026-08</li><li><a href="https://commons.wikimedia.org/wiki/File:Ga_%C4%90%C3%A0_L%E1%BA%A1t_2022.jpg" target="_blank" rel="noopener">Ga Đà Lạt 2022</a> — Huynhdat1909 · CC BY-SA 4.0 · 2023-05</li><li><a href="https://commons.wikimedia.org/wiki/File:Banh_trang_nuong_dalat.jpg" target="_blank" rel="noopener">Banh trang nuong dalat</a> — Blueconcorde · CC0 · 2026-10</li><li><a href="https://commons.wikimedia.org/wiki/File:Thi%E1%BB%81n_vi%E1%BB%87n_Tr%C3%BAc_L%C3%A2m_(ch%C3%A1nh_%C4%91i%E1%BB%87n_m%E1%BA%B7t_ngo%C3%A0i)_(2).jpg" target="_blank" rel="noopener">Thiền viện Trúc Lâm (chánh điện mặt ngoài) (2)</a> — Phương Huy · CC BY-SA 4.0 · 2022-02</li><li><a href="https://commons.wikimedia.org/wiki/File:Ch%C3%B9a_Linh_Ph%C6%B0%E1%BB%9Bc_(B%E1%BA%A3o_th%C3%A1p)_(13).jpg" target="_blank" rel="noopener">Chùa Linh Phước (Bảo tháp) (13)</a> — Phương Huy · CC BY-SA 4.0 · 2022-02</li><li><a href="https://commons.wikimedia.org/wiki/File:Thi%E1%BB%81n_vi%E1%BB%87n_Tr%C3%BAc_L%C3%A2m_(ch%C3%A1nh_%C4%91i%E1%BB%87n_m%E1%BA%B7t_ngo%C3%A0i)_(5).jpg" target="_blank" rel="noopener">Thiền viện Trúc Lâm (chánh điện mặt ngoài) (5)</a> — Phương Huy · CC BY-SA 4.0 · 2022-02</li><li><a href="https://commons.wikimedia.org/wiki/File:Nh%C3%A0_th%E1%BB%9D_Ch%C3%ADnh_t%C3%B2a_-_%C4%90%C3%A0_L%E1%BA%A1t_-_L%C3%A2m_%C4%90%E1%BB%93ng_-_VN.jpg" target="_blank" rel="noopener">Nhà thờ Chính tòa - Đà Lạt - Lâm Đồng - VN</a> — Ndoduc · CC BY-SA 4.0 · 2025-02</li><li><a href="https://commons.wikimedia.org/wiki/File:Hoa_dalat_travel_khao_sat_nha_tho_domaine_de_marie_46.jpg" target="_blank" rel="noopener">Hoa dalat travel khao sat nha tho domaine de marie 4</a> — Diachiamthuc23 · CC BY-SA 4.0 · 2026-06</li><li><a href="https://commons.wikimedia.org/wiki/File:B%C3%A1nh_tr%C3%A1ng_ph%C3%B4_mai.jpg" target="_blank" rel="noopener">Bánh tráng phô mai</a> — Blueconcorde · CC0 · 2026-09</li><li><a href="https://commons.wikimedia.org/wiki/File:Ch%C3%B9a_Linh_Ph%C6%B0%E1%BB%9Bc_(B%E1%BA%A3o_th%C3%A1p)_(12).jpg" target="_blank" rel="noopener">Chùa Linh Phước (Bảo tháp) (12)</a> — Phương Huy · CC BY-SA 4.0 · 2022-02</li></ul></div>
-    <div class="reveal"><h3>Video · YouTube</h3><ul><li><a href="https://www.youtube.com/watch?v=wwAPOuyI3tg" target="_blank" rel="noopener">Đà Lạt 2026 – Thành Phố Sương Mù Đẹp Nhất Việt Nam | Fly</a> — Neo Scenic Films · 6 tháng trước</li><li><a href="https://www.youtube.com/watch?v=3FE0B1vQUzQ" target="_blank" rel="noopener">Bình minh đang lên trên hồ Xuân Hương Dalat</a> — ĐÀ LẠT BÌNH YÊN · 1 tháng trước</li><li><a href="https://www.youtube.com/watch?v=IY0lUxxfKmI" target="_blank" rel="noopener">NHÀ THỜ DOMAINE DE MARIE – NÉT HỒNG GIỮA TRÁI TIM ĐÀ LẠT</a> — Nhật Ký Vi Vu · 4 tháng trước</li><li><a href="https://www.youtube.com/watch?v=mX_fcYRLjQI" target="_blank" rel="noopener">Đi một vòng Vườn Hoa Thành Phố Đà Lạt - cảnh nào cũng mê</a> — Sen Trắng · 7 tháng trước</li><li><a href="https://www.youtube.com/watch?v=e1Xyz8fom8U" target="_blank" rel="noopener">nhà ga xe lửa Đà Lạt và tuyến đường sắt đi Trại Mát</a> — Nguyen Thanh Phong · 2 năm trước</li><li><a href="https://www.youtube.com/watch?v=jR4TinOA75o" target="_blank" rel="noopener">Toàn cảnh Hoa Dã Quỳ ở Quảng trường Lâm Viên Đà Lạt</a> — Nam Nguyễn · 4 tháng trước</li><li><a href="https://www.youtube.com/watch?v=t31Qierwf7c" target="_blank" rel="noopener">Càn Quét Chợ Đêm Đà Lạt Lúc 12H Đêm, Món Ngon Nhất Định </a> — Vi vu cùng Yuhi · 3 tuần trước</li><li><a href="https://www.youtube.com/watch?v=WazWfq5Zdw8" target="_blank" rel="noopener">Hướng dẫn săn mây Đồi chè Cầu Đất</a> — Huy hay đi Bụi · 1 năm trước</li><li><a href="https://www.youtube.com/watch?v=jcn1qIRLOQc" target="_blank" rel="noopener">Chùa Linh Phước Đà Lạt - Ngôi Chùa Giữ Nhiều Kỷ Lục Nhất</a> — Vi vu cùng Yuhi · 2 tháng trước</li><li><a href="https://www.youtube.com/watch?v=vGdn0KtSPu0" target="_blank" rel="noopener">Thử cảm giác mạnh XE TRƯỢT DATANLA ĐÀ LẠT dài nhất Đông </a> — Pham Andy · 4 tháng trước</li><li><a href="https://www.youtube.com/watch?v=wie9jCofag0" target="_blank" rel="noopener">Thiền Viện Trúc Lâm Đà Lạt – Chốn Bình Yên Giữa Núi Rừng</a> — Thế Giới Quanh Ta Hoàng Dương · 1 năm trước</li><li><a href="https://www.youtube.com/watch?v=0zHHeguU07E" target="_blank" rel="noopener">Du lịch Đà Lạt: Nhà thờ Con Gà và kiến trúc cổ điển | Ki</a> — Kim Liên Pi-Vi · 1 năm trước</li><li><a href="https://www.youtube.com/watch?v=eGPI8mKquzE" target="_blank" rel="noopener">Chợ Đà Lạt | Thử Thách 100K</a> — Quan không gờ · 10 tháng trước</li></ul></div>
+    <div class="reveal"><h3>Ảnh · Wikimedia Commons (chụp 2022 – 2026)</h3><ul><li><a href="https://commons.wikimedia.org/wiki/File:Hoa_dalat_travel_khao_sat_nha_tho_domaine_de_marie_6.jpg" target="_blank" rel="noopener">Hoa dalat travel khao sat nha tho domaine de marie 6</a> — Diachiamthuc23 · CC BY-SA 4.0 · 2026-06</li><li><a href="https://commons.wikimedia.org/wiki/File:Tithonia_diversifolia_in_sunset.jpg" target="_blank" rel="noopener">Tithonia diversifolia in sunset</a> — Alemfjr · CC0 · 2022-09</li><li><a href="https://commons.wikimedia.org/wiki/File:Xuan_Huong_Lake_(panorama).jpg" target="_blank" rel="noopener">Xuan Huong Lake (panorama)</a> — Trần Huy Phương · CC BY-SA 3.0 · 2026-08</li><li><a href="https://commons.wikimedia.org/wiki/File:Ga_%C4%90%C3%A0_L%E1%BA%A1t_2022.jpg" target="_blank" rel="noopener">Ga Đà Lạt 2022</a> — Huynhdat1909 · CC BY-SA 4.0 · 2023-05</li><li><a href="https://commons.wikimedia.org/wiki/File:Banh_trang_nuong_dalat.jpg" target="_blank" rel="noopener">Banh trang nuong dalat</a> — Blueconcorde · CC0 · 2026-10</li><li><a href="https://commons.wikimedia.org/wiki/File:Thi%E1%BB%81n_vi%E1%BB%87n_Tr%C3%BAc_L%C3%A2m_(ch%C3%A1nh_%C4%91i%E1%BB%87n_m%E1%BA%B7t_ngo%C3%A0i)_(2).jpg" target="_blank" rel="noopener">Thiền viện Trúc Lâm (chánh điện mặt ngoài) (2)</a> — Phương Huy · CC BY-SA 4.0 · 2022-02</li><li><a href="https://commons.wikimedia.org/wiki/File:Ch%C3%B9a_Linh_Ph%C6%B0%E1%BB%9Bc_(B%E1%BA%A3o_th%C3%A1p)_(13).jpg" target="_blank" rel="noopener">Chùa Linh Phước (Bảo tháp) (13)</a> — Phương Huy · CC BY-SA 4.0 · 2022-02</li><li><a href="https://commons.wikimedia.org/wiki/File:Thi%E1%BB%81n_vi%E1%BB%87n_Tr%C3%BAc_L%C3%A2m_(ch%C3%A1nh_%C4%91i%E1%BB%87n_m%E1%BA%B7t_ngo%C3%A0i)_(5).jpg" target="_blank" rel="noopener">Thiền viện Trúc Lâm (chánh điện mặt ngoài) (5)</a> — Phương Huy · CC BY-SA 4.0 · 2022-02</li><li><a href="https://commons.wikimedia.org/wiki/File:Nh%C3%A0_th%E1%BB%9D_Ch%C3%ADnh_t%C3%B2a_-_%C4%90%C3%A0_L%E1%BA%A1t_-_L%C3%A2m_%C4%90%E1%BB%93ng_-_VN.jpg" target="_blank" rel="noopener">Nhà thờ Chính tòa - Đà Lạt - Lâm Đồng - VN</a> — Ndoduc · CC BY-SA 4.0 · 2025-02</li><li><a href="https://commons.wikimedia.org/wiki/File:Hoa_dalat_travel_khao_sat_nha_tho_domaine_de_marie_46.jpg" target="_blank" rel="noopener">Hoa dalat travel khao sat nha tho domaine de marie 4</a> — Diachiamthuc23 · CC BY-SA 4.0 · 2026-06</li><li><a href="https://commons.wikimedia.org/wiki/File:B%C3%A1nh_tr%C3%A1ng_ph%C3%B4_mai.jpg" target="_blank" rel="noopener">Bánh tráng phô mai</a> — Blueconcorde · CC0 · 2026-09</li><li><a href="https://commons.wikimedia.org/wiki/File:Ch%C3%B9a_Linh_Ph%C6%B0%E1%BB%9Bc_(B%E1%BA%A3o_th%C3%A1p)_(12).jpg" target="_blank" rel="noopener">Chùa Linh Phước (Bảo tháp) (12)</a> — Phương Huy · CC BY-SA 4.0 · 2022-02</li><li><a href="https://commons.wikimedia.org/wiki/File:Ph%C6%B0%E1%BB%9Dng_Xu%C3%A2n_H%C6%B0%C6%A1ng_-_%C4%90%C3%A0_L%E1%BA%A1t.jpg" target="_blank" rel="noopener">Phường Xuân Hương - Đà Lạt</a> — Bún bòa · CC0 · 2025-06</li></ul></div>
+    <div class="reveal"><h3>Video · YouTube</h3><ul><li><a href="https://www.youtube.com/watch?v=wwAPOuyI3tg" target="_blank" rel="noopener">Đà Lạt 2026 – Thành Phố Sương Mù Đẹp Nhất Việt Nam | Fly</a> — Neo Scenic Films · 6 tháng trước</li><li><a href="https://www.youtube.com/watch?v=eGq3xDVXAvw" target="_blank" rel="noopener">xe giường nằm sài gòn - đà lạt phòng sạch sẽ rộng rãi uy</a> — Thổ Dân Dalad · 10 tháng trước</li><li><a href="https://www.youtube.com/watch?v=XaH7jTp7UdE" target="_blank" rel="noopener">THÈM 1 BUỔI SÁNG BÌNH YÊN Ở ĐÀ LẠT | Cà Phê Chil</a> — Tùng ở Đà Lạt  · 2 tuần trước</li><li><a href="https://www.youtube.com/watch?v=3FE0B1vQUzQ" target="_blank" rel="noopener">Bình minh đang lên trên hồ Xuân Hương Dalat</a> — ĐÀ LẠT BÌNH YÊN · 1 tháng trước</li><li><a href="https://www.youtube.com/watch?v=Yp8H9XEwCxI" target="_blank" rel="noopener">Quán Ăn Sáng Ăn Trưa Đà Lạt, Bánh Mì Xíu Mại 47 Hoàng Di</a> — Đà Lạt Lâm Đồng · 11 tháng trước</li><li><a href="https://www.youtube.com/watch?v=IY0lUxxfKmI" target="_blank" rel="noopener">NHÀ THỜ DOMAINE DE MARIE – NÉT HỒNG GIỮA TRÁI TIM ĐÀ LẠT</a> — Nhật Ký Vi Vu · 4 tháng trước</li><li><a href="https://www.youtube.com/watch?v=mX_fcYRLjQI" target="_blank" rel="noopener">Đi một vòng Vườn Hoa Thành Phố Đà Lạt - cảnh nào cũng mê</a> — Sen Trắng · 7 tháng trước</li><li><a href="https://www.youtube.com/watch?v=UzJUFlndATU" target="_blank" rel="noopener">ĐÀ LẠT 2026 ❤️ FOOD TOUR ĂN SẬP ĐÀ LẠT | Bún Bò Thố Đá O</a> — Food &amp; Phá · 2 tuần trước</li><li><a href="https://www.youtube.com/watch?v=e1Xyz8fom8U" target="_blank" rel="noopener">nhà ga xe lửa Đà Lạt và tuyến đường sắt đi Trại Mát</a> — Nguyen Thanh Phong · 2 năm trước</li><li><a href="https://www.youtube.com/watch?v=jR4TinOA75o" target="_blank" rel="noopener">Toàn cảnh Hoa Dã Quỳ ở Quảng trường Lâm Viên Đà Lạt</a> — Nam Nguyễn · 4 tháng trước</li><li><a href="https://www.youtube.com/watch?v=t31Qierwf7c" target="_blank" rel="noopener">Càn Quét Chợ Đêm Đà Lạt Lúc 12H Đêm, Món Ngon Nhất Định </a> — Vi vu cùng Yuhi · 3 tuần trước</li><li><a href="https://www.youtube.com/watch?v=WazWfq5Zdw8" target="_blank" rel="noopener">Hướng dẫn săn mây Đồi chè Cầu Đất</a> — Huy hay đi Bụi · 1 năm trước</li><li><a href="https://www.youtube.com/watch?v=jcn1qIRLOQc" target="_blank" rel="noopener">Chùa Linh Phước Đà Lạt - Ngôi Chùa Giữ Nhiều Kỷ Lục Nhất</a> — Vi vu cùng Yuhi · 2 tháng trước</li><li><a href="https://www.youtube.com/watch?v=naEzzatXy3g" target="_blank" rel="noopener">XUÂN HƯƠNG GARDEN COFFEE, CẠNH HỒ XUÂN HƯƠNG, THƯỞNG THỨ</a> — Ti Ti Family · 2 tuần trước</li><li><a href="https://www.youtube.com/watch?v=0ho8MzH_dqw" target="_blank" rel="noopener">CƠM GÀ XỐI MỠ BÀ QUÝ - QUÁN CƠM GÀ NGON KHÔNG THỂ KHÔNG </a> — Cô Duyên Đà Lạt · 1 năm trước</li><li><a href="https://www.youtube.com/watch?v=vGdn0KtSPu0" target="_blank" rel="noopener">Thử cảm giác mạnh XE TRƯỢT DATANLA ĐÀ LẠT dài nhất Đông </a> — Pham Andy · 4 tháng trước</li><li><a href="https://www.youtube.com/watch?v=wie9jCofag0" target="_blank" rel="noopener">Thiền Viện Trúc Lâm Đà Lạt – Chốn Bình Yên Giữa Núi Rừng</a> — Thế Giới Quanh Ta Hoàng Dương · 1 năm trước</li><li><a href="https://www.youtube.com/watch?v=nxzGGjuuKt0" target="_blank" rel="noopener">Hoàng Hôn  Hồ Tuyền Lâm Đà Lạt | Flycam</a> — Thanh Tùng · 6 tháng trước</li><li><a href="https://www.youtube.com/watch?v=sU4ZJWl4a0g" target="_blank" rel="noopener">Đà Lạt 2026 - Bánh căn Nhà Chung.</a> — RoCo trải nghiệm · 6 tháng trước</li><li><a href="https://www.youtube.com/watch?v=JuFsoIJOOdY" target="_blank" rel="noopener">BÁNH ƯỚT LÒNG GÀ NGON NHẤT ĐÀ LẠT _ QUÁN QUÁ TẢI KHÔNG N</a> — Tùng ở Đà Lạt  · 9 tháng trước</li><li><a href="https://www.youtube.com/watch?v=0zHHeguU07E" target="_blank" rel="noopener">Du lịch Đà Lạt: Nhà thờ Con Gà và kiến trúc cổ điển | Ki</a> — Kim Liên Pi-Vi · 1 năm trước</li><li><a href="https://www.youtube.com/watch?v=eGPI8mKquzE" target="_blank" rel="noopener">Chợ Đà Lạt | Thử Thách 100K</a> — Quan không gờ · 10 tháng trước</li><li><a href="https://www.youtube.com/watch?v=O1hQIGMYTcA" target="_blank" rel="noopener">Cà phê Tùng Đà Lạt trước 1975</a> — bskhai Dinh · 1 năm trước</li><li><a href="https://www.youtube.com/watch?v=zEMUTkIQXQA" target="_blank" rel="noopener">Xe khách giường nằm Đà Lạt - Sài Gòn: Sự thật phòng chờ </a> — Ti ơi · 4 tháng trước</li></ul></div>
   </div>
   <p class="note reveal">Bản đồ: dữ liệu © OpenStreetMap. Khoảng cách tính theo đường bằng OSRM.</p>
 </div></section>
@@ -827,6 +1012,12 @@ window.STAGE={w:1080,h:1920,key:'-m'};
   }, { passive: true });
 
   /* --- BUTTONS, PILLS, AUTO-HIDE CONTROLS --- */
+  /* agenda rows jump to the matching stop */
+  document.querySelectorAll('[data-goto]').forEach(li => {
+    const go = () => { if (editing) return; const i = slides.findIndex(s => s.dataset.key === li.dataset.goto); if (i >= 0) show(i); };
+    li.addEventListener('click', go);
+    li.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.stopPropagation(); go(); } });
+  });
   document.getElementById('nextBtn').addEventListener('click', next);
   document.getElementById('prevBtn').addEventListener('click', prev);
   pills.forEach(p => p.addEventListener('click', () => {
