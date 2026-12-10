@@ -4,6 +4,7 @@ Bộ slide lịch trình 3 ngày ở Đà Lạt: chữa lành, chụp ảnh, đi
 
 - **Xem online:** https://sshirot.github.io/dalat-2026/
 - **Bản điện thoại (dọc):** https://sshirot.github.io/dalat-2026/mobile.html — mở trên điện thoại sẽ tự chuyển sang bản này.
+- **Checklist tự tick:** https://sshirot.github.io/dalat-2026/checklist.html — tick Đi / Xong cho từng điểm, có thêm gợi ý ngoài lịch.
 
 ## Cách dùng
 
